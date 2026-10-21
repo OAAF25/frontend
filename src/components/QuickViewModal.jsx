@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuickView } from '../context/QuickViewContext';
 import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
 
 function Stars({ rating }) {
   const full = Math.floor(rating);
@@ -16,6 +17,7 @@ function Stars({ rating }) {
 export default function QuickViewModal() {
   const { product: p, close } = useQuickView();
   const { addToCart } = useCart();
+  const { showToast } = useToast();
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState(null);
   const [activeImg, setActiveImg] = useState(0);
@@ -46,6 +48,7 @@ export default function QuickViewModal() {
 
   function handleAddToCart() {
     addToCart({ ...p, size }, qty);
+    showToast(`${p.name} added to cart`, 'fa-cart-shopping');
     close();
   }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useQuickView } from '../context/QuickViewContext';
+import { useToast } from '../context/ToastContext';
 
 function Stars({ rating }) {
   const full = Math.floor(rating);
@@ -21,9 +22,19 @@ const FEATURED_BG = ['var(--lav-a)', 'var(--mint-a)', 'var(--sky-a)', 'var(--pea
 export default function ProductCard({ product, index }) {
   const { addToCart } = useCart();
   const { open } = useQuickView();
+  const { showToast } = useToast();
   const sizes = Array.isArray(product.sizes) ? product.sizes : JSON.parse(product.sizes || '[]');
   const [activeSize, setActiveSize] = useState(sizes[0] || product.size);
+  const [added, setAdded] = useState(false);
   const featuredStyle = typeof index === 'number' ? { background: FEATURED_BG[index % 4] } : undefined;
+
+  function handleAddToCart(e) {
+    e.stopPropagation();
+    addToCart({ ...product, size: activeSize });
+    showToast(`${product.name} added to cart`, 'fa-cart-shopping');
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1200);
+  }
 
   return (
     <article className="product-card" style={featuredStyle} onClick={() => open(product)}>
@@ -57,8 +68,8 @@ export default function ProductCard({ product, index }) {
           </div>
         )}
         <div className="product-actions">
-          <button className="add-cart-btn add-cart-btn-full" onClick={(e) => { e.stopPropagation(); addToCart({ ...product, size: activeSize }); }}>
-            <i className="fa-solid fa-cart-plus"></i> Add to Cart
+          <button className={`add-cart-btn add-cart-btn-full${added ? ' added' : ''}`} onClick={handleAddToCart}>
+            <i className={`fa-solid ${added ? 'fa-check' : 'fa-cart-plus'}`}></i> {added ? 'Added' : 'Add to Cart'}
           </button>
         </div>
       </div>

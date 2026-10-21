@@ -33,9 +33,9 @@ export default function Header() {
           <div className="nav-actions">
             <Link className="icon-btn" to="/cart" aria-label="View cart">
               <i className="fa-solid fa-cart-shopping"></i>
-              <span className="icon-badge">{count}</span>
+              <span className={`icon-badge${count > 0 ? ' show' : ''}`}>{count}</span>
             </Link>
-            <div className="account-menu">
+            <div className={`account-menu${accountOpen ? ' open' : ''}`}>
               <button
                 type="button" className="icon-btn account-trigger" aria-label="Account"
                 onClick={() => setAccountOpen((v) => !v)}
