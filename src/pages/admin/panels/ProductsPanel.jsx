@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
+import CustomSelect from '../../../components/CustomSelect';
 
 const EMPTY = {
   name: '', category_id: '', price: '', bulk_price: '', image_url: '', description: '', badge_tag: 'None',
@@ -70,11 +71,10 @@ export default function ProductsPanel() {
             <input placeholder="Rating (e.g. 4.8)" type="number" step="0.1" min="0" max="5" value={form.rating} onChange={(e) => setForm({ ...form, rating: e.target.value })} />
             <input placeholder="Review count" type="number" min="0" value={form.reviews_count} onChange={(e) => setForm({ ...form, reviews_count: e.target.value })} />
             <textarea className="full" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-            <select value={form.badge_tag} onChange={(e) => setForm({ ...form, badge_tag: e.target.value })}>
-              <option value="None">No badge</option>
-              <option value="New">New</option>
-              <option value="Bestseller">Bestseller</option>
-            </select>
+            <CustomSelect
+              value={form.badge_tag} onChange={(v) => setForm({ ...form, badge_tag: v })}
+              options={[['None', 'No badge'], ['New', 'New'], ['Bestseller', 'Bestseller']]}
+            />
             <button type="submit" className="btn btn-primary btn-sm full">Save</button>
           </form>
         </div>

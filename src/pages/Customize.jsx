@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import CustomSelect from '../components/CustomSelect';
 
 const WA_NUMBER = '918882878046';
 const fmtINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
@@ -184,13 +185,10 @@ export default function Customize() {
                 </div>
                 <div className="form-field">
                   <label>Pouch Type *</label>
-                  <select required value={form['Pouch type']} onChange={(e) => setForm({ ...form, 'Pouch type': e.target.value })}>
-                    <option value="">Select one</option>
-                    <option>Keychain Pouch (Silk Brocade)</option>
-                    <option>Leather Envelope Pouch</option>
-                    <option>Large Storage Pouch</option>
-                    <option>Not sure yet</option>
-                  </select>
+                  <CustomSelect
+                    value={form['Pouch type']} onChange={(v) => setForm({ ...form, 'Pouch type': v })}
+                    options={[['', 'Select one'], ['Keychain Pouch (Silk Brocade)', 'Keychain Pouch (Silk Brocade)'], ['Leather Envelope Pouch', 'Leather Envelope Pouch'], ['Large Storage Pouch', 'Large Storage Pouch'], ['Not sure yet', 'Not sure yet']]}
+                  />
                 </div>
                 <div className="form-field">
                   <label>Quantity *</label>
@@ -202,24 +200,17 @@ export default function Customize() {
                 </div>
                 <div className="form-field">
                   <label>Preferred Size</label>
-                  <select value={form.Size} onChange={(e) => setForm({ ...form, Size: e.target.value })}>
-                    <option>Not sure yet</option>
-                    <option>7 x 5 cm (Mini Keychain)</option>
-                    <option>7 x 6 cm (Classic Keychain)</option>
-                    <option>9 x 7 cm (Medium Pouch)</option>
-                    <option>12 x 7 cm (Large Pouch)</option>
-                    <option>17 x 6 cm (Envelope Clutch)</option>
-                    <option>Custom size (mention in notes)</option>
-                  </select>
+                  <CustomSelect
+                    value={form.Size} onChange={(v) => setForm({ ...form, Size: v })}
+                    options={['Not sure yet', '7 x 5 cm (Mini Keychain)', '7 x 6 cm (Classic Keychain)', '9 x 7 cm (Medium Pouch)', '12 x 7 cm (Large Pouch)', '17 x 6 cm (Envelope Clutch)', 'Custom size (mention in notes)'].map((s) => [s, s])}
+                  />
                 </div>
                 <div className="form-field">
                   <label>Customization</label>
-                  <select value={form.Customization} onChange={(e) => setForm({ ...form, Customization: e.target.value })}>
-                    <option>No customization needed</option>
-                    <option>Add monogram / initials</option>
-                    <option>Add branded tag / logo</option>
-                    <option>Custom gift packaging</option>
-                  </select>
+                  <CustomSelect
+                    value={form.Customization} onChange={(v) => setForm({ ...form, Customization: v })}
+                    options={['No customization needed', 'Add monogram / initials', 'Add branded tag / logo', 'Custom gift packaging'].map((s) => [s, s])}
+                  />
                 </div>
                 <div className="form-field full">
                   <label>Tell us more about your order</label>

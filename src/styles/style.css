@@ -928,12 +928,17 @@ section { position: relative; }
 .filter-btn.active { background: var(--plum-deep); border-color: var(--plum-deep); color: #fff; }
 
 .toolbar-row2 { display: flex; align-items: center; gap: 14px; }
-.swatch-group { display: flex; gap: 8px; align-items: center; }
+.swatch-group { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 .swatch {
-  width: 22px; height: 22px; border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 22px;
+  width: 22px; min-width: 22px; max-width: 22px;
+  height: 22px; min-height: 22px; max-height: 22px;
+  border-radius: 50%;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px var(--line);
   transition: box-shadow .2s, transform .2s;
+  cursor: pointer;
 }
 .swatch:hover { transform: scale(1.12); }
 .swatch.active { box-shadow: 0 0 0 2px var(--rose-dark); }
@@ -951,7 +956,9 @@ section { position: relative; }
   width: 100%;
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
 }
+.cs-trigger-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-trigger i {
   color: var(--rose-dark);
   font-size: 0.78em;
@@ -971,8 +978,6 @@ section { position: relative; }
   box-shadow: var(--shadow-md);
   padding: 6px;
   z-index: 60;
-  max-height: 260px;
-  overflow-y: auto;
   opacity: 0;
   transform: translateY(-6px);
   pointer-events: none;

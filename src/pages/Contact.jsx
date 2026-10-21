@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import CustomSelect from '../components/CustomSelect';
 
 const FAQS = [
   ['How long does shipping take?', 'Orders are usually shipped within 1–3 business days of confirmation and typically arrive within 3–6 business days anywhere in India.'],
@@ -77,13 +78,10 @@ export default function Contact() {
               </div>
               <div className="form-field">
                 <label>Subject</label>
-                <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })}>
-                  <option>General Enquiry</option>
-                  <option>Custom Order</option>
-                  <option>Bulk / Business Order</option>
-                  <option>Order Status</option>
-                  <option>Something Else</option>
-                </select>
+                <CustomSelect
+                  value={form.subject} onChange={(v) => setForm({ ...form, subject: v })}
+                  options={['General Enquiry', 'Custom Order', 'Bulk / Business Order', 'Order Status', 'Something Else'].map((s) => [s, s])}
+                />
               </div>
               <div className="form-field">
                 <label>Message *</label>

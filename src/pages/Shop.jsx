@@ -5,12 +5,22 @@ import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import ProductCard from '../components/ProductCard';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import CustomSelect from '../components/CustomSelect';
 
 const CATEGORY_FILTERS = [
   ['all', 'All Pouches'],
   ['keychain', 'Keychain'],
   ['leather', 'Leather'],
   ['large', 'Large'],
+];
+
+const SIZE_FILTERS = [
+  ['all', 'All Sizes'],
+  ['7 x 5 cm', '7 x 5 cm'],
+  ['7 x 6 cm', '7 x 6 cm'],
+  ['9 x 7 cm', '9 x 7 cm'],
+  ['12 x 7 cm', '12 x 7 cm'],
+  ['17 x 6 cm', '17 x 6 cm'],
 ];
 
 const SWATCHES = [
@@ -21,6 +31,7 @@ const SWATCHES = [
 export default function Shop() {
   const [products, setProducts] = useState([]);
   const [category, setCategory] = useState('all');
+  const [size, setSize] = useState('all');
   const [color, setColor] = useState(null);
   const [sort, setSort] = useState('featured');
 
@@ -31,13 +42,19 @@ export default function Shop() {
   const filtered = useMemo(() => {
     let list = products;
     if (category !== 'all') list = list.filter((p) => p.category_slug === category);
+    if (size !== 'all') {
+      list = list.filter((p) => {
+        const sizes = Array.isArray(p.sizes) ? p.sizes : JSON.parse(p.sizes || '[]');
+        return sizes.includes(size) || p.size === size;
+      });
+    }
     if (color) list = list.filter((p) => p.color === color);
     list = [...list];
     if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
     if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
     if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
     return list;
-  }, [products, category, color, sort]);
+  }, [products, category, size, color, sort]);
 
   return (
     <Layout>
@@ -71,12 +88,19 @@ export default function Shop() {
                   ></span>
                 ))}
               </div>
-              <select className="sort-select" aria-label="Sort products" value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="featured">Sort: Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Highest Rated</option>
-              </select>
+              <CustomSelect
+                className="sort-select" ariaLabel="Filter by size" value={size} onChange={setSize}
+                options={SIZE_FILTERS}
+              />
+              <CustomSelect
+                className="sort-select" ariaLabel="Sort products" value={sort} onChange={setSort}
+                options={[
+                  ['featured', 'Sort: Featured'],
+                  ['price-asc', 'Price: Low to High'],
+                  ['price-desc', 'Price: High to Low'],
+                  ['rating', 'Highest Rated'],
+                ]}
+              />
             </div>
           </div>
 

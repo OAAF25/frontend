@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
+import CustomSelect from '../../../components/CustomSelect';
 
 const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
 
@@ -89,15 +90,10 @@ export default function OrdersPanel() {
           <h3>Filter Orders</h3>
           <div className="form-field">
             <label>Status</label>
-            <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
-              <option value="">All Statuses</option>
-              <option value="Placed">Placed</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Shipped">Shipped</option>
-              <option value="Out for Delivery">Out for Delivery</option>
-              <option value="Delivered">Delivered</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
+            <CustomSelect
+              value={filters.status} onChange={(v) => setFilters({ ...filters, status: v })}
+              options={[['', 'All Statuses'], ...['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'].map((s) => [s, s])]}
+            />
           </div>
           <div className="form-field"><label>From</label><input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} /></div>
           <div className="form-field"><label>To</label><input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} /></div>

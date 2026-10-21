@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import CustomSelect from '../components/CustomSelect';
 
 const PLATFORMS = [
   ['platform-meesho', 'fa-solid fa-bag-shopping', 'Meesho', 'Find our pouches on Meesho'],
@@ -137,9 +138,10 @@ export default function Reviews() {
               </div>
               <div className="form-field">
                 <label>Product</label>
-                <select value={form.product_name} onChange={(e) => setForm({ ...form, product_name: e.target.value })}>
-                  {PRODUCT_OPTIONS.map((p) => <option key={p}>{p}</option>)}
-                </select>
+                <CustomSelect
+                  value={form.product_name} onChange={(v) => setForm({ ...form, product_name: v })}
+                  options={PRODUCT_OPTIONS.map((p) => [p, p])}
+                />
               </div>
               <div className="form-field full">
                 <label>Your Review *</label>

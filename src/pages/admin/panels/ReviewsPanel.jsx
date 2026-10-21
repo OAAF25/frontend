@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
+import CustomSelect from '../../../components/CustomSelect';
 
 export default function ReviewsPanel() {
   const [reviews, setReviews] = useState([]);
@@ -25,9 +26,10 @@ export default function ReviewsPanel() {
         <h3 style={{ fontSize: '0.98rem', marginBottom: 14 }}>Add a Review</h3>
         <form onSubmit={addReview} className="admin-inline-form">
           <input placeholder="Customer name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <select value={form.rating} onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}>
-            {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} stars</option>)}
-          </select>
+          <CustomSelect
+            value={form.rating} onChange={(v) => setForm({ ...form, rating: Number(v) })}
+            options={[5, 4, 3, 2, 1].map((n) => [n, `${n} stars`])}
+          />
           <input className="full" placeholder="Product name" value={form.product_name} onChange={(e) => setForm({ ...form, product_name: e.target.value })} />
           <textarea className="full" placeholder="Review text" value={form.review_text} onChange={(e) => setForm({ ...form, review_text: e.target.value })} />
           <button type="submit" className="btn btn-primary btn-sm full">Add Review</button>
