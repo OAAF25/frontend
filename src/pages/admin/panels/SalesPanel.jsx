@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react';
+import api from '../../../api/client';
+import StatusBadge from '../../../components/StatusBadge';
+
+export default function SalesPanel({ onOpenOrder }) {
+  const [stats, setStats] = useState({ orders: 0, revenue: 0, average: 0 });
+  const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState('');
+  const [showFilter, setShowFilter] = useState(false);
+  const [range, setRange] = useState({ from: '', to: '' });
+
+  function load(params = range) {
+    api.get('/admin/sales', { params }).then((r) => setStats(r.data));
+    api.get('/admin/orders', { params: { ...params, search } }).then((r) => setOrders(r.data.orders));
+  }
+
+  useEffect(() => { load(range); }, [search]);
+
+  return (
+    <section className="admin-panel active" data-panel="sales">
+      <div className="admin-panel-head">
+        <h2>Sales</h2>
+        <button className="admin-filter-btn" type="button" aria-label="Filter by date" onClick={() => setShowFilter(true)}>
+          <i className="fa-solid fa-filter"></i>
+        </button>
+      </div>
+      <div className="admin-stat-row">
+        <div className="admin-stat">
+          <div className="ico"><i className="fa-solid fa-box"></i></div>
+          <div><strong>{stats.orders}</strong><span>Orders in range</span></div>
+        </div>
+        <div className="admin-stat">
+          <div className="ico"><i className="fa-solid fa-indian-rupee-sign"></i></div>
+          <div><strong>₹{stats.revenue}</strong><span>Revenue in range</span></div>
+        </div>
+        <div className="admin-stat">
+          <div className="ico"><i className="fa-solid fa-chart-simple"></i></div>
+          <div><strong>₹{stats.average}</strong><span>Average order value</span></div>
+        </div>
+      </div>
+      <div className="admin-search-box">
+        <i className="fa-solid fa-magnifying-glass"></i>
+        <input placeholder="Search by Order ID" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
+      <div className="sales-row-list">
+        {orders.map((o) => (
+          <div className="sales-row" key={o.id} onClick={() => onOpenOrder(o.id)}>
+            <span className="sms-id">{o.order_code}</span>
+            <span className="sms-meta">{new Date(o.placed_at).toLocaleDateString('en-IN')} · ₹{o.total_amount}</span>
+            <StatusBadge status={o.status} />
+            <i className="fa-solid fa-chevron-right sms-chevron"></i>
+          </div>
+        ))}
+      </div>
+
+      <div className={`modal-overlay admin-filter-overlay${showFilter ? ' open' : ''}`}>
+        <div className="modal-box admin-filter-modal">
+          <button className="modal-close" type="button" aria-label="Close" onClick={() => setShowFilter(false)}><i className="fa-solid fa-xmark"></i></button>
+          <h3>Filter by Date</h3>
+          <div className="form-field"><label>From</label><input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} /></div>
+          <div className="form-field"><label>To</label><input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></div>
+          <div className="admin-filter-modal-actions">
+            <button className="btn btn-outline btn-sm" type="button" onClick={() => { setRange({ from: '', to: '' }); load({ from: '', to: '' }); setShowFilter(false); }}>All Time</button>
+            <button className="btn btn-primary btn-sm" type="button" onClick={() => { load(range); setShowFilter(false); }}>Apply</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

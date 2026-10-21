@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import Layout from '../components/Layout';
+import { useAuth } from '../context/AuthContext';
+
+export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    setError('');
+    try {
+      await login(email, password);
+      navigate('/orders');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Login failed.');
+    }
+  }
+
+  return (
+    <Layout>
+      <section className="section-pad">
+        <div className="container">
+          <div className="breadcrumb" style={{ justifyContent: 'flex-start', marginBottom: 22 }}>
+            <Link to="/">Home</Link><span>/</span><span>Log In</span>
+          </div>
+          <div className="reveal in" style={{ maxWidth: 460, margin: '0 auto', textAlign: 'center' }}>
+            <span className="eyebrow-badge sky" style={{ justifyContent: 'center' }}><i className="fa-solid fa-heart"></i> Welcome back</span>
+            <h1 className="nowrap-heading" style={{ marginTop: 18, fontSize: 'clamp(2rem,4vw,2.7rem)' }}>Log In</h1>
+            <p style={{ margin: '12px 0 28px', color: 'var(--ink-soft)' }}>Track your orders and check out faster.</p>
+
+            <div className="form-card" style={{ padding: 32, textAlign: 'left' }}>
+              {error && <div className="auth-error show">{error}</div>}
+              <form onSubmit={onSubmit}>
+                <div className="form-field">
+                  <label>Email</label>
+                  <input type="email" placeholder="you@email.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="form-field">
+                  <label>Password</label>
+                  <input type="password" placeholder="••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
+                <button type="submit" className="btn btn-primary btn-block">Log In</button>
+              </form>
+            </div>
+
+            <div className="auth-demo-box" style={{ marginTop: 20, textAlign: 'left' }}>
+              <span className="auth-demo-label"><i className="fa-solid fa-flask"></i> Demo admin login</span>
+              <div className="row" style={{ marginBottom: 0 }}>
+                <span><i className="fa-solid fa-user-shield"></i>&nbsp; Admin</span>
+                <strong>admin@oneaboveall.com / ChangeMe123!</strong>
+              </div>
+            </div>
+
+            <p className="auth-switch">New here? <Link to="/signup">Create an account</Link></p>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  );
+}

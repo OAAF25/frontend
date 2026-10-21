@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react';
+import { useQuickView } from '../context/QuickViewContext';
+import { useCart } from '../context/CartContext';
+
+function Stars({ rating }) {
+  const full = Math.floor(rating);
+  const half = rating - full >= 0.5;
+  const stars = [];
+  for (let i = 0; i < full; i++) stars.push(<i key={`f${i}`} className="fa-solid fa-star"></i>);
+  if (half) stars.push(<i key="half" className="fa-solid fa-star-half-stroke"></i>);
+  for (let i = full + (half ? 1 : 0); i < 5; i++) stars.push(<i key={`e${i}`} className="fa-regular fa-star"></i>);
+  return <>{stars}</>;
+}
+
+/** Same `.modal-overlay`/`.modal-box` markup as the demo's quick-view modal in index.html + main.js. */
+export default function QuickViewModal() {
+  const { product: p, close } = useQuickView();
+  const { addToCart } = useCart();
+  const [qty, setQty] = useState(1);
+  const [size, setSize] = useState(null);
+  const [activeImg, setActiveImg] = useState(0);
+
+  useEffect(() => {
+    if (p) {
+      const sizes = JSON.parse(p.sizes || '[]');
+      setSize(sizes[0] || p.size);
+      setQty(1);
+      setActiveImg(0);
+    }
+  }, [p]);
+
+  // Auto-rotate the gallery thumbnails every 4.5s, same as setupQuickViewGallery()'s qvTimer.
+  useEffect(() => {
+    if (!p) return;
+    const gallery = JSON.parse(p.gallery || '[]');
+    if (gallery.length < 2) return;
+    const timer = setInterval(() => setActiveImg((i) => (i + 1) % gallery.length), 4500);
+    return () => clearInterval(timer);
+  }, [p, activeImg === 0]);
+
+  if (!p) return null;
+
+  const gallery = JSON.parse(p.gallery || '[]');
+  const images = gallery.length ? gallery : [p.image_url];
+  const sizes = JSON.parse(p.sizes || '[]');
+
+  function handleAddToCart() {
+    addToCart({ ...p, size }, qty);
+    close();
+  }
+
+  return (
+    <div className="modal-overlay open" onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className="modal-box">
+        <div className="modal-media-col">
+          <div className="modal-media"><img src={images[activeImg]} alt={p.name} /></div>
+          {images.length > 1 && (
+            <div className="modal-thumbs">
+              {images.map((src, i) => (
+                <button type="button" key={src} className={i === activeImg ? 'active' : ''} onClick={() => setActiveImg(i)}>
+                  <img src={src} alt={`${p.name} view ${i + 1}`} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="modal-info">
+          <button className="modal-close" aria-label="Close" onClick={close}><i className="fa-solid fa-xmark"></i></button>
+          <span className="product-cat">{p.category_title} · {p.size}</span>
+          <h2>{p.name}</h2>
+          <div className="product-stars">
+            <Stars rating={Number(p.rating) || 0} /> <span style={{ color: 'var(--ink-faint)', fontSize: '.78rem', marginLeft: 6 }}>{p.rating} ({p.reviews_count} reviews)</span>
+          </div>
+          <p className="desc">{p.description}</p>
+          <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)' }}><strong>Colour:</strong> <span>{p.color_label}</span></p>
+          {sizes.length > 1 && (
+            <div className="modal-size-row">
+              <strong>Size:</strong>
+              <div className="size-pills">
+                {sizes.map((s) => (
+                  <button type="button" key={s} className={`size-pill${s === size ? ' active' : ''}`} onClick={() => setSize(s)}>{s}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="product-price-row">
+            <span className="product-price">₹{Number(p.price).toLocaleString('en-IN')} / pc</span>
+          </div>
+          {p.bulk_price && <p className="product-bulk">Bulk from ₹{Number(p.bulk_price).toLocaleString('en-IN')} / pc (50+ pcs)</p>}
+          <div className="modal-qty">
+            <div className="qty-stepper">
+              <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}><i className="fa-solid fa-minus"></i></button>
+              <input type="number" value={qty} min={1} onChange={(e) => setQty(Math.max(1, parseInt(e.target.value, 10) || 1))} />
+              <button aria-label="Increase quantity" onClick={() => setQty((q) => q + 1)}><i className="fa-solid fa-plus"></i></button>
+            </div>
+          </div>
+          <button className="btn btn-primary btn-block" onClick={handleAddToCart}>
+            <i className="fa-solid fa-cart-plus"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react';
+import api from '../../../api/client';
+
+/** "Loved by You" — tick which products appear on the homepage featured row, with a priority order. */
+export default function FeaturedPanel() {
+  const [products, setProducts] = useState([]);
+  const [selected, setSelected] = useState({}); // productId -> { enabled, priority }
+
+  useEffect(() => {
+    Promise.all([api.get('/admin/products'), api.get('/featured')]).then(([allRes, featRes]) => {
+      setProducts(allRes.data.products);
+      const map = {};
+      featRes.data.featured.forEach((f) => { map[f.id] = { enabled: true, priority: f.priority }; });
+      setSelected(map);
+    });
+  }, []);
+
+  function toggle(id) {
+    setSelected((prev) => ({
+      ...prev,
+      [id]: { enabled: !prev[id]?.enabled, priority: prev[id]?.priority || 1 },
+    }));
+  }
+
+  function setPriority(id, priority) {
+    setSelected((prev) => ({ ...prev, [id]: { ...prev[id], priority } }));
+  }
+
+  async function save() {
+    const items = Object.entries(selected)
+      .filter(([, v]) => v.enabled)
+      .map(([product_id, v]) => ({ product_id: Number(product_id), priority: v.priority, enabled: true }));
+    await api.put('/admin/featured', { items });
+    alert('Featured products saved.');
+  }
+
+  return (
+    <section className="admin-panel" data-panel="featured">
+      <div className="admin-panel-head">
+        <h2>Loved by You (Homepage Featured Products)</h2>
+        <button className="btn btn-primary btn-sm" onClick={save}>Save Order</button>
+      </div>
+      <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Tick the products you want on the homepage "Loved by you" row, and set a priority number (lower shows first).</p>
+      {products.map((p) => (
+        <div className="admin-item-row" key={p.id}>
+          <img src={p.image_url || '/images/placeholder.jpeg'} alt="" />
+          <div className="info"><strong>{p.name}</strong><span>{p.category_title} · ₹{p.price}</span></div>
+          <div className="ctrls">
+            <label style={{ fontSize: '0.7rem', color: 'var(--ink-faint)', display: 'flex', alignItems: 'center', gap: 4 }}>
+              Priority <input
+                type="number" value={selected[p.id]?.priority || 1}
+                onChange={(e) => setPriority(p.id, Number(e.target.value))}
+              />
+            </label>
+            <label style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <input type="checkbox" checked={!!selected[p.id]?.enabled} onChange={() => toggle(p.id)} /> Featured
+            </label>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
