@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
+import BottomSheet from '../../../components/BottomSheet';
 
 /**
  * One component for Shop by Category, See Them in Action, and Customer
@@ -51,6 +52,7 @@ export default function ContentPanel({ section }) {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(null);
   const [search, setSearch] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(null);
 
   function load() {
     api.get(`/admin/content/${section}`).then((r) => setItems(r.data[section]));
@@ -72,8 +74,8 @@ export default function ContentPanel({ section }) {
   }
 
   async function remove(item) {
-    if (!confirm('Delete this item?')) return;
     await api.delete(`/admin/content/${section}/${item.id}`);
+    setConfirmDelete(null);
     load();
   }
 
@@ -124,7 +126,7 @@ export default function ContentPanel({ section }) {
               <input type="checkbox" checked={!!item.is_enabled} onChange={() => toggleEnabled(item)} /> Show
             </label>
             <button className="admin-mini-btn" onClick={() => setForm(item)}>Edit</button>
-            <button className="admin-mini-btn" onClick={() => remove(item)}>Delete</button>
+            <button className="admin-mini-btn" onClick={() => setConfirmDelete(item)}>Delete</button>
           </div>
         </div>
       ))}
@@ -132,9 +134,8 @@ export default function ContentPanel({ section }) {
         <p style={{ color: 'var(--ink-faint)', marginBottom: 16 }}>{search ? 'No matches found.' : 'Nothing added yet.'}</p>
       )}
 
-      {form && (
-        <div className="admin-card">
-          <h3 style={{ fontSize: '0.98rem', marginBottom: 14 }}>{form.id ? 'Edit Item' : 'Add New Item'}</h3>
+      <BottomSheet open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit Item' : 'Add New Item'}>
+        {form && (
           <form onSubmit={saveForm} className="admin-inline-form">
             {meta.fields.map((f) => {
               if (f.type === 'textarea') {
@@ -168,8 +169,20 @@ export default function ContentPanel({ section }) {
             <button type="submit" className="btn btn-primary btn-sm full">{form.id ? 'Save Changes' : 'Add Item'}</button>
             <button type="button" className="btn btn-outline btn-sm full" onClick={() => setForm(null)}>Cancel</button>
           </form>
-        </div>
-      )}
+        )}
+      </BottomSheet>
+
+      <BottomSheet open={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="Delete Item">
+        {confirmDelete && (
+          <div className="bottom-sheet-confirm">
+            <p>Delete <strong>{confirmDelete[meta.titleField]}</strong>? This can't be undone.</p>
+            <div className="bottom-sheet-confirm-actions">
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmDelete(null)}>Cancel</button>
+              <button type="button" className="btn btn-primary btn-sm" style={{ background: 'var(--rose-dark)' }} onClick={() => remove(confirmDelete)}>Delete</button>
+            </div>
+          </div>
+        )}
+      </BottomSheet>
     </section>
   );
 }

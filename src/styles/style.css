@@ -2517,6 +2517,39 @@ section { position: relative; }
 .admin-drawer-body { padding: 24px; overflow-y: auto; flex: 1; }
 .admin-drawer-body p { font-size: 0.86rem; color: var(--ink); line-height: 1.6; }
 
+/* ---------- Bottom sheet (edit forms / delete confirm) ---------- */
+.bottom-sheet-overlay {
+  position: fixed; inset: 0; background: rgba(43,28,32,0.5); z-index: 960;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.bottom-sheet-overlay.open { opacity: 1; pointer-events: auto; }
+.bottom-sheet {
+  background: var(--white); border-radius: var(--radius-md);
+  width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg); padding: 28px;
+  transform: translateY(16px); transition: transform .25s;
+}
+.bottom-sheet-overlay.open .bottom-sheet { transform: translateY(0); }
+.bottom-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.bottom-sheet-head h3 { font-family: var(--font-serif); font-size: 1.1rem; color: var(--plum-deep); }
+.bottom-sheet-confirm p { font-size: 0.9rem; color: var(--ink); margin-bottom: 22px; line-height: 1.6; }
+.bottom-sheet-confirm-actions { display: flex; gap: 10px; }
+.bottom-sheet-confirm-actions .btn { flex: 1; }
+@media (max-width: 600px) {
+  .bottom-sheet-overlay { align-items: flex-end; padding: 0; }
+  .bottom-sheet {
+    max-width: 100%; border-radius: 20px 20px 0 0; max-height: 88vh;
+    padding: 14px 20px calc(22px + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+  }
+  .bottom-sheet-overlay.open .bottom-sheet { transform: translateY(0); }
+  .bottom-sheet::before {
+    content: ""; display: block; width: 40px; height: 4px; border-radius: 2px;
+    background: var(--line); margin: 0 auto 16px;
+  }
+}
+
 .drawer-head-banner {
   background: radial-gradient(130% 160% at 10% 0%, #4a2130 0%, var(--plum-deep) 65%);
   border-radius: var(--radius-md);

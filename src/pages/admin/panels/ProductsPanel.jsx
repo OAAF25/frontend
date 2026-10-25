@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
+import BottomSheet from '../../../components/BottomSheet';
 import { useToast } from '../../../context/ToastContext';
 
 const EMPTY = {
@@ -13,6 +14,7 @@ export default function ProductsPanel() {
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(null); // null = hidden, object = open (new or editing)
+  const [confirmDelete, setConfirmDelete] = useState(null);
   const { showToast } = useToast();
 
   function load() {
@@ -52,9 +54,10 @@ export default function ProductsPanel() {
   }
 
   async function remove(p) {
-    if (!confirm('Delete this product?')) return;
     await api.delete(`/admin/products/${p.id}`);
+    setConfirmDelete(null);
     load();
+    showToast('Product deleted', 'fa-trash');
   }
 
   const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
@@ -67,9 +70,8 @@ export default function ProductsPanel() {
       </div>
       <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Every product can be fully edited, hidden from the shop, or removed.</p>
 
-      {form && (
-        <div className="admin-card">
-          <h3 style={{ fontSize: '0.98rem', marginBottom: 14 }}>{form.id ? 'Edit Product' : 'Add New Product'}</h3>
+      <BottomSheet open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit Product' : 'Add New Product'}>
+        {form && (
           <form onSubmit={saveForm} className="admin-inline-form">
             <input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             <CustomSelect
@@ -94,8 +96,20 @@ export default function ProductsPanel() {
             <button type="submit" className="btn btn-primary btn-sm full">{form.id ? 'Save Changes' : 'Add Product'}</button>
             <button type="button" className="btn btn-outline btn-sm full" onClick={() => setForm(null)}>Cancel</button>
           </form>
-        </div>
-      )}
+        )}
+      </BottomSheet>
+
+      <BottomSheet open={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="Delete Product">
+        {confirmDelete && (
+          <div className="bottom-sheet-confirm">
+            <p>Delete <strong>{confirmDelete.name}</strong>? This can't be undone.</p>
+            <div className="bottom-sheet-confirm-actions">
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmDelete(null)}>Cancel</button>
+              <button type="button" className="btn btn-primary btn-sm" style={{ background: 'var(--rose-dark)' }} onClick={() => remove(confirmDelete)}>Delete</button>
+            </div>
+          </div>
+        )}
+      </BottomSheet>
 
       <div className="admin-search-box">
         <i className="fa-solid fa-magnifying-glass"></i>
@@ -114,7 +128,7 @@ export default function ProductsPanel() {
               <input type="checkbox" checked={!p.is_hidden} onChange={() => toggleHidden(p)} /> Show in shop
             </label>
             <button className="admin-mini-btn" onClick={() => openEdit(p)}>Edit</button>
-            <button className="admin-mini-btn" onClick={() => remove(p)}>Delete</button>
+            <button className="admin-mini-btn" onClick={() => setConfirmDelete(p)}>Delete</button>
           </div>
         </div>
       ))}
