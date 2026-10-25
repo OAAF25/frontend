@@ -21,7 +21,6 @@ export function AuthProvider({ children }) {
 
   async function signup(payload) {
     const res = await api.post('/auth/signup', payload);
-    setUser(res.data.user);
     return res.data;
   }
 

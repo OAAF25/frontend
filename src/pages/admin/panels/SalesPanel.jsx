@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
 
-export default function SalesPanel({ onOpenOrder }) {
+export default function SalesPanel({ onOpenOrder, statRowRef }) {
   const [stats, setStats] = useState({ orders: 0, revenue: 0, average: 0 });
   const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState('');
@@ -24,7 +24,7 @@ export default function SalesPanel({ onOpenOrder }) {
           <i className="fa-solid fa-filter"></i>
         </button>
       </div>
-      <div className="admin-stat-row">
+      <div className="admin-stat-row" ref={statRowRef}>
         <div className="admin-stat">
           <div className="ico"><i className="fa-solid fa-box"></i></div>
           <div><strong>{stats.orders}</strong><span>Orders in range</span></div>
@@ -51,6 +51,11 @@ export default function SalesPanel({ onOpenOrder }) {
             <i className="fa-solid fa-chevron-right sms-chevron"></i>
           </div>
         ))}
+        {!orders.length && (
+          <p style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: 30 }}>
+            {search ? 'No orders match that ID.' : 'No orders in this range.'}
+          </p>
+        )}
       </div>
 
       <div className={`modal-overlay admin-filter-overlay${showFilter ? ' open' : ''}`}>

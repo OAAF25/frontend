@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
+import { useToast } from '../../../context/ToastContext';
 
 const EMPTY = {
   name: '', category_id: '', price: '', bulk_price: '', image_url: '', description: '', badge_tag: 'None',
@@ -9,29 +10,40 @@ const EMPTY = {
 
 export default function ProductsPanel() {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(null); // null = hidden, object = open (new or editing)
+  const { showToast } = useToast();
 
   function load() {
     api.get('/admin/products').then((r) => setProducts(r.data.products));
   }
 
   useEffect(load, []);
+  useEffect(() => {
+    api.get('/admin/content/categories').then((r) => setCategories(r.data.categories));
+  }, []);
 
   function openEdit(p) {
-    setForm({ ...p, sizes: Array.isArray(p.sizes) ? p.sizes.join(', ') : JSON.parse(p.sizes || '[]').join(', ') });
+    setForm({
+      ...p,
+      category_id: p.category_id != null ? String(p.category_id) : '',
+      sizes: Array.isArray(p.sizes) ? p.sizes.join(', ') : JSON.parse(p.sizes || '[]').join(', '),
+    });
   }
 
   async function saveForm(e) {
     e.preventDefault();
     const payload = { ...form, sizes: form.sizes.split(',').map((s) => s.trim()).filter(Boolean) };
-    if (form.id) {
+    const wasEdit = !!form.id;
+    if (wasEdit) {
       await api.put(`/admin/products/${form.id}`, payload);
     } else {
       await api.post('/admin/products', payload);
     }
     setForm(null);
     load();
+    showToast(wasEdit ? 'Product updated' : 'Product added', 'fa-circle-check');
   }
 
   async function toggleHidden(p) {
@@ -48,18 +60,22 @@ export default function ProductsPanel() {
   const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <section className="admin-panel" data-panel="products">
+    <section className="admin-panel active" data-panel="products">
       <div className="admin-panel-head">
         <h2>Products</h2>
         <button className="btn btn-primary btn-sm" onClick={() => setForm({ ...EMPTY })}>+ Add Product</button>
       </div>
-      <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Built-in products can be hidden from the shop but not edited here. Products you add can be fully edited or removed.</p>
+      <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Every product can be fully edited, hidden from the shop, or removed.</p>
 
       {form && (
         <div className="admin-card">
           <h3 style={{ fontSize: '0.98rem', marginBottom: 14 }}>{form.id ? 'Edit Product' : 'Add New Product'}</h3>
           <form onSubmit={saveForm} className="admin-inline-form">
             <input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+            <CustomSelect
+              value={form.category_id || ''} onChange={(v) => setForm({ ...form, category_id: v })}
+              options={[['', 'Select category'], ...categories.map((c) => [String(c.id), c.title])]}
+            />
             <input placeholder="Price (₹)" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
             <input placeholder="Bulk price (₹)" type="number" value={form.bulk_price} onChange={(e) => setForm({ ...form, bulk_price: e.target.value })} />
             <input placeholder="Image path" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
@@ -75,7 +91,8 @@ export default function ProductsPanel() {
               value={form.badge_tag} onChange={(v) => setForm({ ...form, badge_tag: v })}
               options={[['None', 'No badge'], ['New', 'New'], ['Bestseller', 'Bestseller']]}
             />
-            <button type="submit" className="btn btn-primary btn-sm full">Save</button>
+            <button type="submit" className="btn btn-primary btn-sm full">{form.id ? 'Save Changes' : 'Add Product'}</button>
+            <button type="button" className="btn btn-outline btn-sm full" onClick={() => setForm(null)}>Cancel</button>
           </form>
         </div>
       )}
@@ -101,6 +118,9 @@ export default function ProductsPanel() {
           </div>
         </div>
       ))}
+      {!filtered.length && (
+        <p style={{ color: 'var(--ink-faint)' }}>{search ? 'No products match your search.' : 'No products found.'}</p>
+      )}
     </section>
   );
 }

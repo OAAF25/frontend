@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
+import CustomSelect from '../../../components/CustomSelect';
 
 /**
  * One component for Shop by Category, See Them in Action, and Customer
@@ -13,6 +14,7 @@ const SECTION_META = {
     title: 'Shop by Category',
     titleField: 'title',
     subField: 'subtitle',
+    hasSearch: true,
     fields: [
       { key: 'title', label: 'Title' },
       { key: 'subtitle', label: 'Subtitle (e.g. From ₹15/pc)' },
@@ -38,8 +40,8 @@ const SECTION_META = {
       { key: 'customer_name', label: 'Customer name' },
       { key: 'initials', label: 'Initials (e.g. AS)' },
       { key: 'product_name', label: 'Product name' },
-      { key: 'review_text', label: 'Review text' },
-      { key: 'rating', label: 'Rating (1-5)' },
+      { key: 'rating', label: 'Rating', type: 'select', options: [5, 4, 3, 2, 1] },
+      { key: 'review_text', label: 'Testimonial text', type: 'textarea', full: true },
     ],
   },
 };
@@ -48,6 +50,7 @@ export default function ContentPanel({ section }) {
   const meta = SECTION_META[section];
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(null);
+  const [search, setSearch] = useState('');
 
   function load() {
     api.get(`/admin/content/${section}`).then((r) => setItems(r.data[section]));
@@ -57,7 +60,7 @@ export default function ContentPanel({ section }) {
 
   async function saveForm(e) {
     e.preventDefault();
-    const payload = { ...form, priority: form.priority || items.length + 1, is_enabled: 1 };
+    const payload = { ...form, priority: form.priority || items.length + 1, is_enabled: form.id ? form.is_enabled : 1 };
     if (payload.id) {
       const { id, ...rest } = payload;
       await api.put(`/admin/content/${section}/${id}`, rest);
@@ -79,39 +82,44 @@ export default function ContentPanel({ section }) {
     load();
   }
 
+  async function setPriority(item, priority) {
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, priority } : i)));
+    await api.put(`/admin/content/${section}/${item.id}`, { priority });
+  }
+
+  const filtered = search
+    ? items.filter((item) =>
+        `${item[meta.titleField] || ''} ${item[meta.subField] || ''}`.toLowerCase().includes(search.toLowerCase())
+      )
+    : items;
+
   return (
-    <section className="admin-panel" data-panel={section}>
+    <section className="admin-panel active" data-panel={section}>
       <div className="admin-panel-head">
         <h2>{meta.title}</h2>
         <button className="btn btn-primary btn-sm" onClick={() => setForm({})}>+ Add Item</button>
       </div>
 
-      {form && (
-        <div className="admin-card">
-          <h3 style={{ fontSize: '0.98rem', marginBottom: 14 }}>{form.id ? 'Edit Item' : 'Add New Item'}</h3>
-          <form onSubmit={saveForm} className="admin-inline-form">
-            {meta.fields.map((f) => (
-              <input
-                key={f.key}
-                className={f.key === 'review_text' ? 'full' : ''}
-                placeholder={f.label}
-                value={form[f.key] || ''}
-                onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-              />
-            ))}
-            <button type="submit" className="btn btn-primary btn-sm full">Save</button>
-          </form>
+      {meta.hasSearch && (
+        <div className="admin-search-box">
+          <i className="fa-solid fa-magnifying-glass"></i>
+          <input placeholder={`Search ${section}`} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       )}
 
-      {items.map((item) => (
+      {filtered.map((item) => (
         <div className="admin-item-row" key={item.id}>
-          {item.image_url && <img src={item.image_url} alt="" />}
+          {item.image_url
+            ? <img src={item.image_url} alt="" />
+            : <div style={{ width: 54, height: 54, borderRadius: 10, background: 'var(--cream-soft)', flexShrink: 0 }}></div>}
           <div className="info">
             <strong>{item[meta.titleField]}{!item.is_enabled ? ' (hidden)' : ''}</strong>
             <span>{item[meta.subField]}</span>
           </div>
           <div className="ctrls">
+            <label style={{ fontSize: '0.7rem', color: 'var(--ink-faint)', display: 'flex', alignItems: 'center', gap: 4 }}>
+              Priority <input type="number" value={item.priority || 1} onChange={(e) => setPriority(item, Number(e.target.value) || 1)} />
+            </label>
             <label style={{ fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: 4 }}>
               <input type="checkbox" checked={!!item.is_enabled} onChange={() => toggleEnabled(item)} /> Show
             </label>
@@ -120,6 +128,48 @@ export default function ContentPanel({ section }) {
           </div>
         </div>
       ))}
+      {!filtered.length && (
+        <p style={{ color: 'var(--ink-faint)', marginBottom: 16 }}>{search ? 'No matches found.' : 'Nothing added yet.'}</p>
+      )}
+
+      {form && (
+        <div className="admin-card">
+          <h3 style={{ fontSize: '0.98rem', marginBottom: 14 }}>{form.id ? 'Edit Item' : 'Add New Item'}</h3>
+          <form onSubmit={saveForm} className="admin-inline-form">
+            {meta.fields.map((f) => {
+              if (f.type === 'textarea') {
+                return (
+                  <textarea
+                    key={f.key} className={f.full ? 'full' : ''} placeholder={f.label}
+                    value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                  />
+                );
+              }
+              if (f.type === 'select') {
+                return (
+                  <CustomSelect
+                    key={f.key}
+                    value={String(form[f.key] || f.options[0])}
+                    onChange={(v) => setForm({ ...form, [f.key]: Number(v) })}
+                    options={f.options.map((o) => [String(o), String(o)])}
+                  />
+                );
+              }
+              return (
+                <input
+                  key={f.key}
+                  className={f.full ? 'full' : ''}
+                  placeholder={f.label}
+                  value={form[f.key] || ''}
+                  onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                />
+              );
+            })}
+            <button type="submit" className="btn btn-primary btn-sm full">{form.id ? 'Save Changes' : 'Add Item'}</button>
+            <button type="button" className="btn btn-outline btn-sm full" onClick={() => setForm(null)}>Cancel</button>
+          </form>
+        </div>
+      )}
     </section>
   );
 }

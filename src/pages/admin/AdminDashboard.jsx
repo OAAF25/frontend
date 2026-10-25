@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAuth } from '../../context/AuthContext';
 import SalesPanel from './panels/SalesPanel';
 import OrdersPanel from './panels/OrdersPanel';
 import ProductsPanel from './panels/ProductsPanel';
@@ -21,17 +21,36 @@ const TABS = [
 ];
 
 export default function AdminDashboard() {
-  const { admin, logout } = useAdminAuth();
+  const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState('sales');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [openOrderId, setOpenOrderId] = useState(null);
+  const statRowRef = useRef(null);
 
   useEffect(() => {
-    if (!admin) navigate('/admin/login');
-  }, [admin, navigate]);
+    if (!loading && user?.role !== 'admin') navigate('/login');
+  }, [loading, user, navigate]);
 
-  if (!admin) return null;
+  // Mouse drag-to-scroll for the horizontal stat-card row on mobile, same as admin.js's enableRowDragScroll().
+  useEffect(() => {
+    const row = statRowRef.current;
+    if (!row) return;
+    let isDown = false, startX = 0, startScroll = 0;
+    const onDown = (e) => { isDown = true; startX = e.pageX; startScroll = row.scrollLeft; row.classList.add('dragging'); };
+    const onUp = () => { isDown = false; row.classList.remove('dragging'); };
+    const onMove = (e) => { if (isDown) row.scrollLeft = startScroll - (e.pageX - startX); };
+    row.addEventListener('mousedown', onDown);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('mousemove', onMove);
+    return () => {
+      row.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('mousemove', onMove);
+    };
+  }, [tab]);
+
+  if (!user || user.role !== 'admin') return null;
 
   function selectTab(key) {
     setTab(key);
@@ -40,7 +59,7 @@ export default function AdminDashboard() {
 
   function renderPanel() {
     switch (tab) {
-      case 'sales': return <SalesPanel onOpenOrder={setOpenOrderId} />;
+      case 'sales': return <SalesPanel onOpenOrder={setOpenOrderId} statRowRef={statRowRef} />;
       case 'orders': return <OrdersPanel />;
       case 'products': return <ProductsPanel />;
       case 'featured': return <FeaturedPanel />;
@@ -51,13 +70,13 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <div className="admin-topbar" style={{ display: 'flex' }}>
-        <span className="admin-topbar-name">{admin.name}</span>
+      <div className="admin-topbar">
+        <span className="admin-topbar-name">{user.name}</span>
         <button className="admin-menu-toggle" type="button" aria-label="Open menu" onClick={() => setSidebarOpen(true)}>
           <i className="fa-solid fa-bars"></i>
         </button>
       </div>
-      <div className="admin-sidebar-backdrop" style={{ display: sidebarOpen ? 'block' : 'none' }} onClick={() => setSidebarOpen(false)}></div>
+      <div className={`admin-sidebar-backdrop${sidebarOpen ? ' open' : ''}`} onClick={() => setSidebarOpen(false)}></div>
 
       <main>
         <div className="admin-shell">

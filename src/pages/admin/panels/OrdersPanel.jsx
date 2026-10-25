@@ -40,7 +40,7 @@ export default function OrdersPanel() {
   }
 
   return (
-    <section className="admin-panel" data-panel="orders">
+    <section className="admin-panel active" data-panel="orders">
       <div className="admin-panel-head">
         <h2>Orders</h2>
         <button className="admin-filter-btn" type="button" aria-label="Filter orders" onClick={() => setShowFilter(true)}>

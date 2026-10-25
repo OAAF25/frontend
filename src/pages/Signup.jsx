@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 export default function Signup() {
   const { signup } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
   const [error, setError] = useState('');
@@ -14,7 +16,8 @@ export default function Signup() {
     setError('');
     try {
       await signup(form);
-      navigate('/orders');
+      showToast('Account created! Please log in.', 'fa-circle-check');
+      navigate('/login');
     } catch (err) {
       setError(err.response?.data?.error || 'Signup failed.');
     }

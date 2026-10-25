@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
+import { useToast } from '../../../context/ToastContext';
 
 /** "Loved by You" — tick which products appear on the homepage featured row, with a priority order. */
 export default function FeaturedPanel() {
   const [products, setProducts] = useState([]);
   const [selected, setSelected] = useState({}); // productId -> { enabled, priority }
+  const { showToast } = useToast();
 
   useEffect(() => {
     Promise.all([api.get('/admin/products'), api.get('/featured')]).then(([allRes, featRes]) => {
@@ -31,11 +33,11 @@ export default function FeaturedPanel() {
       .filter(([, v]) => v.enabled)
       .map(([product_id, v]) => ({ product_id: Number(product_id), priority: v.priority, enabled: true }));
     await api.put('/admin/featured', { items });
-    alert('Featured products saved.');
+    showToast('Featured products saved', 'fa-circle-check');
   }
 
   return (
-    <section className="admin-panel" data-panel="featured">
+    <section className="admin-panel active" data-panel="featured">
       <div className="admin-panel-head">
         <h2>Loved by You (Homepage Featured Products)</h2>
         <button className="btn btn-primary btn-sm" onClick={save}>Save Order</button>

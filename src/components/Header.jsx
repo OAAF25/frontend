@@ -46,6 +46,9 @@ export default function Header() {
                 <div className="account-panel">
                   {user ? (
                     <>
+                      {user.role === 'admin' && (
+                        <Link to="/admin" onClick={() => setAccountOpen(false)}>Admin Dashboard</Link>
+                      )}
                       <Link to="/orders" onClick={() => setAccountOpen(false)}>My Orders</Link>
                       <button onClick={() => { logout(); setAccountOpen(false); }}>Log Out</button>
                     </>

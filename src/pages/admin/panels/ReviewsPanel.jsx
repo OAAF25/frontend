@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
+import { useToast } from '../../../context/ToastContext';
+
+function Stars({ rating }) {
+  const stars = [];
+  for (let i = 0; i < 5; i++) stars.push(<i key={i} className={`fa-${i < rating ? 'solid' : 'regular'} fa-star`}></i>);
+  return <>{stars}</>;
+}
 
 export default function ReviewsPanel() {
   const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState({ name: '', product_name: '', rating: 5, review_text: '' });
+  const { showToast } = useToast();
 
   function load() {
     api.get('/reviews').then((r) => setReviews(r.data.reviews));
@@ -14,13 +22,18 @@ export default function ReviewsPanel() {
 
   async function addReview(e) {
     e.preventDefault();
+    if (!form.name || !form.product_name || !form.review_text) {
+      alert('Please fill in all review fields.');
+      return;
+    }
     await api.post('/admin/reviews', form);
     setForm({ name: '', product_name: '', rating: 5, review_text: '' });
     load();
+    showToast('Review added', 'fa-circle-check');
   }
 
   return (
-    <section className="admin-panel" data-panel="reviews">
+    <section className="admin-panel active" data-panel="reviews">
       <div className="admin-panel-head"><h2>Reviews</h2></div>
       <div className="admin-card">
         <h3 style={{ fontSize: '0.98rem', marginBottom: 14 }}>Add a Review</h3>
@@ -37,13 +50,22 @@ export default function ReviewsPanel() {
       </div>
       {reviews.map((r) => (
         <div className="admin-item-row" key={r.id} style={{ alignItems: 'flex-start' }}>
+          <div style={{
+            width: 40, height: 40, borderRadius: '50%',
+            background: 'linear-gradient(135deg, var(--rose-dark), var(--plum))', color: '#fff',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0,
+          }}>{(r.name || '?').slice(0, 1).toUpperCase()}</div>
           <div className="info">
             <strong>{r.name}</strong>
-            <span>{r.product_name} · {r.rating}★</span>
-            <p style={{ fontSize: '0.82rem', margin: '4px 0 0' }}>{r.review_text}</p>
+            <span>{r.product_name}</span>
+            <div className="review-stars" style={{ color: 'var(--gold)', fontSize: '0.74rem', margin: '4px 0' }}>
+              <Stars rating={r.rating} />
+            </div>
+            <p style={{ fontSize: '0.82rem', color: 'var(--ink-soft)', margin: 0 }}>{r.review_text}</p>
           </div>
         </div>
       ))}
+      {!reviews.length && <p style={{ color: 'var(--ink-faint)' }}>No reviews yet.</p>}
     </section>
   );
 }
