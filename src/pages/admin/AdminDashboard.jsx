@@ -17,6 +17,7 @@ const TABS = [
   { key: 'featured', label: 'Loved by You', icon: 'fa-heart' },
   { key: 'gallery', label: 'See Them in Action', icon: 'fa-images' },
   { key: 'testimonials', label: 'Customer Love', icon: 'fa-quote-left' },
+  { key: 'instagram_reels', label: 'Instagram Reels', icon: 'fa-clapperboard' },
   { key: 'reviews', label: 'Reviews', icon: 'fa-star' },
 ];
 

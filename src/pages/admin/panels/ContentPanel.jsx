@@ -49,6 +49,15 @@ const SECTION_META = {
       { key: 'review_text', label: 'Testimonial text', type: 'textarea', full: true },
     ],
   },
+  instagram_reels: {
+    title: 'Instagram Reels',
+    titleField: 'reel_id',
+    subField: 'caption',
+    fields: [
+      { key: 'reel_id', label: 'Reel ID (from the instagram.com/reel/XXXXX/ URL)' },
+      { key: 'caption', label: 'Caption (optional, used as the embed title)' },
+    ],
+  },
 };
 
 export default function ContentPanel({ section }) {

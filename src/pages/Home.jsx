@@ -14,12 +14,14 @@ export default function Home() {
   const [newArrivals, setNewArrivals] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
+  const [reels, setReels] = useState([]);
 
   useEffect(() => {
     api.get('/content/categories').then((r) => setCategories(r.data.categories));
     api.get('/featured').then((r) => setFeatured(r.data.featured));
     api.get('/content/gallery').then((r) => setGallery(r.data.gallery));
     api.get('/content/testimonials').then((r) => setTestimonials(r.data.testimonials));
+    api.get('/content/instagram_reels').then((r) => setReels(r.data.instagram_reels));
     api.get('/products').then((r) => setNewArrivals(r.data.products.filter((p) => p.badge_tag === 'New').slice(0, 4)));
   }, []);
 
@@ -116,20 +118,20 @@ export default function Home() {
       </section>
 
       {/* INSTAGRAM REELS */}
-      <section className="insta-reels-section">
-        <div className="insta-reels-row">
-          {[
-            'Deg8RCxslwP', 'DeRaNR3xMza', 'DeMlMFABX4Q', 'DeEs5Hvx4tn', 'DeCD_A3hVgz', 'DdtVCSBhIsG',
-          ].map((reel) => (
-            <div className="insta-reel-item" key={reel}>
-              <iframe
-                src={`https://www.instagram.com/reel/${reel}/embed/`}
-                loading="lazy" allow="encrypted-media" scrolling="no" frameBorder="0" title={reel}
-              ></iframe>
-            </div>
-          ))}
-        </div>
-      </section>
+      {reels.length > 0 && (
+        <section className="insta-reels-section">
+          <div className="insta-reels-row">
+            {reels.map((r) => (
+              <div className="insta-reel-item" key={r.id}>
+                <iframe
+                  src={`https://www.instagram.com/reel/${r.reel_id}/embed/`}
+                  loading="lazy" allow="encrypted-media" scrolling="no" frameBorder="0" title={r.caption || r.reel_id}
+                ></iframe>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FEATURES */}
       <section className="section-pad" style={{ paddingBottom: 36 }}>
