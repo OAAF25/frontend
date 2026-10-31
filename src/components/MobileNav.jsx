@@ -1,16 +1,11 @@
-import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import WhatsAppIcon from './WhatsAppIcon';
+import useScrollLock from '../hooks/useScrollLock';
 
 export default function MobileNav({ open, onClose }) {
   const { user } = useAuth();
-
-  useEffect(() => {
-    if (open) { document.body.style.overflow = 'hidden'; }
-    else { document.body.style.overflow = ''; }
-    return () => { document.body.style.overflow = ''; };
-  }, [open]);
+  useScrollLock(open);
 
   return (
     <nav className={`mobile-nav${open ? ' open' : ''}`}>

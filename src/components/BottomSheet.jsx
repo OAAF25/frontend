@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import useScrollLock from '../hooks/useScrollLock';
 
 /**
  * Edit forms / delete confirmations across the admin panel — a centred
@@ -6,12 +7,13 @@ import { useEffect } from 'react';
  * on mobile (see `.bottom-sheet*` rules in style.css).
  */
 export default function BottomSheet({ open, onClose, title, children }) {
+  useScrollLock(open);
+
   useEffect(() => {
     if (!open) return;
-    document.body.style.overflow = 'hidden';
     function onKey(e) { if (e.key === 'Escape') onClose(); }
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
   if (!open) return null;

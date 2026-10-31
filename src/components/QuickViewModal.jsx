@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuickView } from '../context/QuickViewContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import useScrollLock from '../hooks/useScrollLock';
 
 function Stars({ rating }) {
   const full = Math.floor(rating);
@@ -20,6 +21,7 @@ export default function QuickViewModal() {
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState(null);
   const [activeImg, setActiveImg] = useState(0);
+  useScrollLock(!!p);
 
   useEffect(() => {
     if (p) {
@@ -27,11 +29,7 @@ export default function QuickViewModal() {
       setSize(sizes[0] || p.size);
       setQty(1);
       setActiveImg(0);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
     }
-    return () => { document.body.style.overflow = ''; };
   }, [p]);
 
   useEffect(() => {

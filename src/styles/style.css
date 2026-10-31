@@ -589,6 +589,7 @@ section { position: relative; }
   overflow-y: auto;
 }
 .mobile-nav.open { transform: translateX(0); }
+.site-header.scrolled + .mobile-nav { top: 56px; }
 .menu-toggle.active { z-index: 500; position: relative; }
 .mobile-nav a {
   display: block;
@@ -2696,6 +2697,11 @@ section { position: relative; }
 .admin-inline-form .full { grid-column: 1 / -1; }
 .admin-inline-form input, .admin-inline-form textarea, .admin-inline-form select {
   width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--cream-soft); font-size: 0.86rem;
+}
+.admin-inline-form .cs-wrap { width: 100%; }
+.admin-inline-form .cs-trigger {
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px;
+  background: var(--cream-soft); font-size: 0.86rem; color: var(--ink);
 }
 
 @media (max-width: 900px) {
