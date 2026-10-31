@@ -8,9 +8,10 @@ import { useEffect } from 'react';
 export default function BottomSheet({ open, onClose, title, children }) {
   useEffect(() => {
     if (!open) return;
+    document.body.style.overflow = 'hidden';
     function onKey(e) { if (e.key === 'Escape') onClose(); }
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [open, onClose]);
 
   if (!open) return null;

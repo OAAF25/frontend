@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
 import BottomSheet from '../../../components/BottomSheet';
+import Pagination from '../../../components/Pagination';
+
+const PER_PAGE = 8;
 
 /**
  * One component for Shop by Category, See Them in Action, and Customer
@@ -18,6 +21,7 @@ const SECTION_META = {
     hasSearch: true,
     fields: [
       { key: 'title', label: 'Title' },
+      { key: 'slug', label: 'Slug (e.g. keychain — must match the products’ category)' },
       { key: 'subtitle', label: 'Subtitle (e.g. From ₹15/pc)' },
       { key: 'image_url', label: 'Image path' },
       { key: 'link', label: 'Link (e.g. shop.html#keychain)' },
@@ -53,12 +57,14 @@ export default function ContentPanel({ section }) {
   const [form, setForm] = useState(null);
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [page, setPage] = useState(1);
 
   function load() {
     api.get(`/admin/content/${section}`).then((r) => setItems(r.data[section]));
   }
 
   useEffect(load, [section]);
+  useEffect(() => { setPage(1); }, [section, search]);
 
   async function saveForm(e) {
     e.preventDefault();
@@ -94,6 +100,8 @@ export default function ContentPanel({ section }) {
         `${item[meta.titleField] || ''} ${item[meta.subField] || ''}`.toLowerCase().includes(search.toLowerCase())
       )
     : items;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const paged = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   return (
     <section className="admin-panel active" data-panel={section}>
@@ -109,7 +117,7 @@ export default function ContentPanel({ section }) {
         </div>
       )}
 
-      {filtered.map((item) => (
+      {paged.map((item) => (
         <div className="admin-item-row" key={item.id}>
           {item.image_url
             ? <img src={item.image_url} alt="" />
@@ -133,6 +141,7 @@ export default function ContentPanel({ section }) {
       {!filtered.length && (
         <p style={{ color: 'var(--ink-faint)', marginBottom: 16 }}>{search ? 'No matches found.' : 'Nothing added yet.'}</p>
       )}
+      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
 
       <BottomSheet open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit Item' : 'Add New Item'}>
         {form && (

@@ -6,22 +6,9 @@ import PageHeader from '../components/PageHeader';
 import ProductCard from '../components/ProductCard';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import CustomSelect from '../components/CustomSelect';
+import BottomSheet from '../components/BottomSheet';
 
-const CATEGORY_FILTERS = [
-  ['all', 'All Pouches'],
-  ['keychain', 'Keychain'],
-  ['leather', 'Leather'],
-  ['large', 'Large'],
-];
-
-const SIZE_FILTERS = [
-  ['all', 'All Sizes'],
-  ['7 x 5 cm', '7 x 5 cm'],
-  ['7 x 6 cm', '7 x 6 cm'],
-  ['9 x 7 cm', '9 x 7 cm'],
-  ['12 x 7 cm', '12 x 7 cm'],
-  ['17 x 6 cm', '17 x 6 cm'],
-];
+const PER_PAGE = 8;
 
 const SWATCHES = [
   ['pink', '#D08A96'], ['blue', '#2F6E93'], ['purple', '#6A3FA0'],
@@ -30,14 +17,33 @@ const SWATCHES = [
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [category, setCategory] = useState('all');
   const [size, setSize] = useState('all');
   const [color, setColor] = useState(null);
   const [sort, setSort] = useState('featured');
+  const [page, setPage] = useState(1);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     api.get('/products').then((r) => setProducts(r.data.products));
+    api.get('/content/categories').then((r) => setCategories(r.data.categories));
   }, []);
+
+  const categoryOptions = [
+    ['all', 'All Pouches'],
+    ...categories.map((c) => [c.slug, c.title]),
+  ];
+
+  const sizeOptions = useMemo(() => {
+    const set = new Set();
+    products.forEach((p) => {
+      const sizes = Array.isArray(p.sizes) ? p.sizes : JSON.parse(p.sizes || '[]');
+      sizes.forEach((s) => set.add(s));
+      if (p.size) set.add(p.size);
+    });
+    return [['all', 'All Sizes'], ...[...set].map((s) => [s, s])];
+  }, [products]);
 
   const filtered = useMemo(() => {
     let list = products;
@@ -56,6 +62,19 @@ export default function Shop() {
     return list;
   }, [products, category, size, color, sort]);
 
+  useEffect(() => { setPage(1); }, [category, size, color, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const paged = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  const activeFilterCount = (size !== 'all' ? 1 : 0) + (color ? 1 : 0) + (sort !== 'featured' ? 1 : 0);
+
+  function clearSecondaryFilters() {
+    setSize('all');
+    setColor(null);
+    setSort('featured');
+  }
+
   return (
     <Layout>
       <PageHeader crumb="Shop" eyebrow="The full collection" title="Shop All Pouches">
@@ -65,18 +84,11 @@ export default function Shop() {
       <section className="section-pad-sm">
         <div className="container">
           <div className="toolbar reveal">
-            <div className="filter-group">
-              {CATEGORY_FILTERS.map(([slug, label]) => (
-                <button
-                  key={slug}
-                  className={`filter-btn${category === slug ? ' active' : ''}`}
-                  onClick={() => setCategory(slug)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
             <div className="toolbar-row2">
+              <CustomSelect
+                className="sort-select" ariaLabel="Filter by category" value={category} onChange={setCategory}
+                options={categoryOptions}
+              />
               <div className="swatch-group" aria-label="Filter by colour">
                 {SWATCHES.map(([key, hex]) => (
                   <span
@@ -90,7 +102,7 @@ export default function Shop() {
               </div>
               <CustomSelect
                 className="sort-select" ariaLabel="Filter by size" value={size} onChange={setSize}
-                options={SIZE_FILTERS}
+                options={sizeOptions}
               />
               <CustomSelect
                 className="sort-select" ariaLabel="Sort products" value={sort} onChange={setSort}
@@ -104,10 +116,82 @@ export default function Shop() {
             </div>
           </div>
 
+          <div className="shop-mobile-filterbar">
+            <div className="shop-chip-row">
+              {categoryOptions.map(([slug, label]) => (
+                <button
+                  key={slug}
+                  type="button"
+                  className={`filter-btn${category === slug ? ' active' : ''}`}
+                  onClick={() => setCategory(slug)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="shop-filter-trigger" onClick={() => setMobileFiltersOpen(true)}>
+              <i className="fa-solid fa-sliders"></i> Filters
+              {activeFilterCount > 0 && <span className="shop-filter-count">{activeFilterCount}</span>}
+            </button>
+          </div>
+
+          <BottomSheet open={mobileFiltersOpen} onClose={() => setMobileFiltersOpen(false)} title="Filters">
+            <div className="bottom-sheet-scroll">
+              <span className="filter-sheet-label">Size</span>
+              <CustomSelect ariaLabel="Filter by size" value={size} onChange={setSize} options={sizeOptions} />
+
+              <span className="filter-sheet-label">Colour</span>
+              <div className="swatch-group" aria-label="Filter by colour">
+                {SWATCHES.map(([key, hex]) => (
+                  <span
+                    key={key}
+                    className={`swatch${color === key ? ' active' : ''}`}
+                    style={{ background: hex }}
+                    title={key}
+                    onClick={() => setColor(color === key ? null : key)}
+                  ></span>
+                ))}
+              </div>
+
+              <span className="filter-sheet-label">Sort by</span>
+              <CustomSelect
+                ariaLabel="Sort products" value={sort} onChange={setSort}
+                options={[
+                  ['featured', 'Sort: Featured'],
+                  ['price-asc', 'Price: Low to High'],
+                  ['price-desc', 'Price: High to Low'],
+                  ['rating', 'Highest Rated'],
+                ]}
+              />
+            </div>
+            <div className="bottom-sheet-footer" style={{ display: 'flex', gap: 10 }}>
+              <button type="button" className="btn btn-outline btn-sm" style={{ width: 'auto', flex: '0 0 auto' }} onClick={clearSecondaryFilters}>Clear</button>
+              <button type="button" className="btn btn-primary btn-sm" style={{ width: 'auto', flex: 1 }} onClick={() => setMobileFiltersOpen(false)}>
+                Show {filtered.length} Result{filtered.length === 1 ? '' : 's'}
+              </button>
+            </div>
+          </BottomSheet>
+
           <div className="product-grid stagger" data-grid="shop">
-            {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
+            {paged.map((p) => <ProductCard key={p.id} product={p} />)}
             {!filtered.length && <p>No products match these filters.</p>}
           </div>
+
+          {totalPages > 1 && (
+            <div className="shop-pagination">
+              <button type="button" className="pagination-btn" disabled={page <= 1} onClick={() => { setPage(page - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                <i className="fa-solid fa-chevron-left"></i>
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" className={`pagination-btn${n === page ? ' active' : ''}`} onClick={() => { setPage(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                  {n}
+                </button>
+              ))}
+              <button type="button" className="pagination-btn" disabled={page >= totalPages} onClick={() => { setPage(page + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                <i className="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

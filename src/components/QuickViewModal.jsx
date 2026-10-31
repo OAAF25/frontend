@@ -13,7 +13,6 @@ function Stars({ rating }) {
   return <>{stars}</>;
 }
 
-/** Same `.modal-overlay`/`.modal-box` markup as the demo's quick-view modal in index.html + main.js. */
 export default function QuickViewModal() {
   const { product: p, close } = useQuickView();
   const { addToCart } = useCart();
@@ -28,10 +27,13 @@ export default function QuickViewModal() {
       setSize(sizes[0] || p.size);
       setQty(1);
       setActiveImg(0);
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
     }
+    return () => { document.body.style.overflow = ''; };
   }, [p]);
 
-  // Auto-rotate the gallery thumbnails every 4.5s, same as setupQuickViewGallery()'s qvTimer.
   useEffect(() => {
     if (!p) return;
     const gallery = JSON.parse(p.gallery || '[]');
@@ -55,6 +57,7 @@ export default function QuickViewModal() {
   return (
     <div className="modal-overlay open" onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="modal-box">
+        <button className="modal-close" aria-label="Close" onClick={close}><i className="fa-solid fa-xmark"></i></button>
         <div className="modal-media-col">
           <div className="modal-media"><img src={images[activeImg]} alt={p.name} /></div>
           {images.length > 1 && (
@@ -67,39 +70,40 @@ export default function QuickViewModal() {
             </div>
           )}
         </div>
-        <div className="modal-info">
-          <button className="modal-close" aria-label="Close" onClick={close}><i className="fa-solid fa-xmark"></i></button>
-          <span className="product-cat">{p.category_title} · {p.size}</span>
-          <h2>{p.name}</h2>
-          <div className="product-stars">
-            <Stars rating={Number(p.rating) || 0} /> <span style={{ color: 'var(--ink-faint)', fontSize: '.78rem', marginLeft: 6 }}>{p.rating} ({p.reviews_count} reviews)</span>
-          </div>
-          <p className="desc">{p.description}</p>
-          <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)' }}><strong>Colour:</strong> <span>{p.color_label}</span></p>
-          {sizes.length > 1 && (
-            <div className="modal-size-row">
-              <strong>Size:</strong>
-              <div className="size-pills">
-                {sizes.map((s) => (
-                  <button type="button" key={s} className={`size-pill${s === size ? ' active' : ''}`} onClick={() => setSize(s)}>{s}</button>
-                ))}
-              </div>
+        <div className="modal-detail">
+          <div className="modal-detail-scroll">
+            <span className="product-cat">{p.category_title} · {p.size}</span>
+            <h2>{p.name}</h2>
+            <div className="product-stars">
+              <Stars rating={Number(p.rating) || 0} /> <span style={{ color: 'var(--ink-faint)', fontSize: '.78rem', marginLeft: 6 }}>{p.rating} ({p.reviews_count} reviews)</span>
             </div>
-          )}
-          <div className="product-price-row">
-            <span className="product-price">₹{Number(p.price).toLocaleString('en-IN')} / pc</span>
+            <p className="desc">{p.description}</p>
+            <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)' }}><strong>Colour:</strong> <span>{p.color_label}</span></p>
+            {sizes.length > 1 && (
+              <div className="modal-size-row">
+                <strong>Size:</strong>
+                <div className="size-pills">
+                  {sizes.map((s) => (
+                    <button type="button" key={s} className={`size-pill${s === size ? ' active' : ''}`} onClick={() => setSize(s)}>{s}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="product-price-row">
+              <span className="product-price">₹{Number(p.price).toLocaleString('en-IN')} / pc</span>
+            </div>
+            {p.bulk_price && <p className="product-bulk">Bulk from ₹{Number(p.bulk_price).toLocaleString('en-IN')} / pc (50+ pcs)</p>}
           </div>
-          {p.bulk_price && <p className="product-bulk">Bulk from ₹{Number(p.bulk_price).toLocaleString('en-IN')} / pc (50+ pcs)</p>}
-          <div className="modal-qty">
+          <div className="modal-footer">
             <div className="qty-stepper">
               <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}><i className="fa-solid fa-minus"></i></button>
               <input type="number" value={qty} min={1} onChange={(e) => setQty(Math.max(1, parseInt(e.target.value, 10) || 1))} />
               <button aria-label="Increase quantity" onClick={() => setQty((q) => q + 1)}><i className="fa-solid fa-plus"></i></button>
             </div>
+            <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleAddToCart}>
+              <i className="fa-solid fa-cart-plus"></i> Add to Cart
+            </button>
           </div>
-          <button className="btn btn-primary btn-block" onClick={handleAddToCart}>
-            <i className="fa-solid fa-cart-plus"></i> Add to Cart
-          </button>
         </div>
       </div>
     </div>

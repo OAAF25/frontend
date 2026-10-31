@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
+import Pagination from '../../../components/Pagination';
 import { useToast } from '../../../context/ToastContext';
+
+const PER_PAGE = 8;
 
 function Stars({ rating }) {
   const stars = [];
@@ -12,6 +15,7 @@ function Stars({ rating }) {
 export default function ReviewsPanel() {
   const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState({ name: '', product_name: '', rating: 5, review_text: '' });
+  const [page, setPage] = useState(1);
   const { showToast } = useToast();
 
   function load() {
@@ -48,7 +52,7 @@ export default function ReviewsPanel() {
           <button type="submit" className="btn btn-primary btn-sm full">Add Review</button>
         </form>
       </div>
-      {reviews.map((r) => (
+      {reviews.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((r) => (
         <div className="admin-item-row" key={r.id} style={{ alignItems: 'flex-start' }}>
           <div style={{
             width: 40, height: 40, borderRadius: '50%',
@@ -66,6 +70,7 @@ export default function ReviewsPanel() {
         </div>
       ))}
       {!reviews.length && <p style={{ color: 'var(--ink-faint)' }}>No reviews yet.</p>}
+      <Pagination page={page} totalPages={Math.max(1, Math.ceil(reviews.length / PER_PAGE))} onChange={setPage} />
     </section>
   );
 }

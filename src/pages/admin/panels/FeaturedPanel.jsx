@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
+import Pagination from '../../../components/Pagination';
 import { useToast } from '../../../context/ToastContext';
+
+const PER_PAGE = 8;
 
 /** "Loved by You" — tick which products appear on the homepage featured row, with a priority order. */
 export default function FeaturedPanel() {
   const [products, setProducts] = useState([]);
   const [selected, setSelected] = useState({}); // productId -> { enabled, priority }
+  const [page, setPage] = useState(1);
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -43,7 +47,7 @@ export default function FeaturedPanel() {
         <button className="btn btn-primary btn-sm" onClick={save}>Save Order</button>
       </div>
       <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Tick the products you want on the homepage "Loved by you" row, and set a priority number (lower shows first).</p>
-      {products.map((p) => (
+      {products.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((p) => (
         <div className="admin-item-row" key={p.id}>
           <img src={p.image_url || '/images/placeholder.jpeg'} alt="" />
           <div className="info"><strong>{p.name}</strong><span>{p.category_title} · ₹{p.price}</span></div>
@@ -60,6 +64,7 @@ export default function FeaturedPanel() {
           </div>
         </div>
       ))}
+      <Pagination page={page} totalPages={Math.max(1, Math.ceil(products.length / PER_PAGE))} onChange={setPage} />
     </section>
   );
 }

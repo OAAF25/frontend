@@ -62,7 +62,7 @@ export default function Header() {
               )}
             </div>
             <Link className="btn btn-primary btn-sm" to="/customize">Get Bulk Pricing</Link>
-            <button className="menu-toggle" aria-label="Open menu" onClick={() => setNavOpen(true)}>
+            <button className={`menu-toggle${navOpen ? ' active' : ''}`} aria-label={navOpen ? 'Close menu' : 'Open menu'} onClick={() => setNavOpen((v) => !v)}>
               <span></span><span></span><span></span>
             </button>
           </div>

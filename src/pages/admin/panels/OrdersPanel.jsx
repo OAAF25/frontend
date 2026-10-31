@@ -2,17 +2,21 @@ import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
 import CustomSelect from '../../../components/CustomSelect';
+import Pagination from '../../../components/Pagination';
 
 const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
+const PER_PAGE = 8;
 
 export default function OrdersPanel() {
   const [orders, setOrders] = useState([]);
   const [otpInputs, setOtpInputs] = useState({});
   const [showFilter, setShowFilter] = useState(false);
   const [filters, setFilters] = useState({ status: '', from: '', to: '' });
+  const [page, setPage] = useState(1);
 
   function load(params = filters) {
     api.get('/admin/orders', { params }).then((r) => setOrders(r.data.orders));
+    setPage(1);
   }
 
   useEffect(load, []);
@@ -39,6 +43,9 @@ export default function OrdersPanel() {
     load();
   }
 
+  const totalPages = Math.max(1, Math.ceil(orders.length / PER_PAGE));
+  const paged = orders.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
   return (
     <section className="admin-panel active" data-panel="orders">
       <div className="admin-panel-head">
@@ -47,7 +54,7 @@ export default function OrdersPanel() {
           <i className="fa-solid fa-filter"></i>
         </button>
       </div>
-      {orders.map((o) => (
+      {paged.map((o) => (
         <div className="order-card" key={o.id}>
           <div className="top-row">
             <div>
@@ -83,6 +90,7 @@ export default function OrdersPanel() {
         </div>
       ))}
       {!orders.length && <p>No orders match this filter.</p>}
+      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
 
       <div className={`modal-overlay admin-filter-overlay${showFilter ? ' open' : ''}`}>
         <div className="modal-box admin-filter-modal">

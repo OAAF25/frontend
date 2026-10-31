@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
+import Pagination from '../../../components/Pagination';
+
+const PER_PAGE = 8;
 
 export default function SalesPanel({ onOpenOrder, statRowRef }) {
   const [stats, setStats] = useState({ orders: 0, revenue: 0, average: 0 });
@@ -8,10 +11,12 @@ export default function SalesPanel({ onOpenOrder, statRowRef }) {
   const [search, setSearch] = useState('');
   const [showFilter, setShowFilter] = useState(false);
   const [range, setRange] = useState({ from: '', to: '' });
+  const [page, setPage] = useState(1);
 
   function load(params = range) {
     api.get('/admin/sales', { params }).then((r) => setStats(r.data));
     api.get('/admin/orders', { params: { ...params, search } }).then((r) => setOrders(r.data.orders));
+    setPage(1);
   }
 
   useEffect(() => { load(range); }, [search]);
@@ -43,7 +48,7 @@ export default function SalesPanel({ onOpenOrder, statRowRef }) {
         <input placeholder="Search by Order ID" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       <div className="sales-row-list">
-        {orders.map((o) => (
+        {orders.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((o) => (
           <div className="sales-row" key={o.id} onClick={() => onOpenOrder(o.id)}>
             <span className="sms-id">{o.order_code}</span>
             <span className="sms-meta">{new Date(o.placed_at).toLocaleDateString('en-IN')} · ₹{o.total_amount}</span>
@@ -57,6 +62,7 @@ export default function SalesPanel({ onOpenOrder, statRowRef }) {
           </p>
         )}
       </div>
+      <Pagination page={page} totalPages={Math.max(1, Math.ceil(orders.length / PER_PAGE))} onChange={setPage} />
 
       <div className={`modal-overlay admin-filter-overlay${showFilter ? ' open' : ''}`}>
         <div className="modal-box admin-filter-modal">

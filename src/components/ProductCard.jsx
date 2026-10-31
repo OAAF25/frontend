@@ -23,14 +23,12 @@ export default function ProductCard({ product, index }) {
   const { addToCart } = useCart();
   const { open } = useQuickView();
   const { showToast } = useToast();
-  const sizes = Array.isArray(product.sizes) ? product.sizes : JSON.parse(product.sizes || '[]');
-  const [activeSize, setActiveSize] = useState(sizes[0] || product.size);
   const [added, setAdded] = useState(false);
   const featuredStyle = typeof index === 'number' ? { background: FEATURED_BG[index % 4] } : undefined;
 
   function handleAddToCart(e) {
     e.stopPropagation();
-    addToCart({ ...product, size: activeSize });
+    addToCart({ ...product, size: product.size });
     showToast(`${product.name} added to cart`, 'fa-cart-shopping');
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
@@ -54,19 +52,6 @@ export default function ProductCard({ product, index }) {
           <span className="product-price">₹{Number(product.price).toLocaleString('en-IN')}</span>
           {product.bulk_price && <span className="product-bulk">from ₹{Number(product.bulk_price).toLocaleString('en-IN')} in bulk</span>}
         </div>
-        {sizes.length > 1 && (
-          <div className="size-pills">
-            {sizes.map((s) => (
-              <button
-                type="button" key={s}
-                className={`size-pill${s === activeSize ? ' active' : ''}`}
-                onClick={(e) => { e.stopPropagation(); setActiveSize(s); }}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
         <div className="product-actions">
           <button className={`add-cart-btn add-cart-btn-full${added ? ' added' : ''}`} onClick={handleAddToCart}>
             <i className={`fa-solid ${added ? 'fa-check' : 'fa-cart-plus'}`}></i> {added ? 'Added' : 'Add to Cart'}

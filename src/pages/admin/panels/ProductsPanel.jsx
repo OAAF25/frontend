@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
 import BottomSheet from '../../../components/BottomSheet';
+import Pagination from '../../../components/Pagination';
 import { useToast } from '../../../context/ToastContext';
+
+const PER_PAGE = 8;
 
 const EMPTY = {
   name: '', category_id: '', price: '', bulk_price: '', image_url: '', description: '', badge_tag: 'None',
@@ -15,6 +18,7 @@ export default function ProductsPanel() {
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(null); // null = hidden, object = open (new or editing)
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [page, setPage] = useState(1);
   const { showToast } = useToast();
 
   function load() {
@@ -61,6 +65,9 @@ export default function ProductsPanel() {
   }
 
   const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
+  useEffect(() => { setPage(1); }, [search]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const paged = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   return (
     <section className="admin-panel active" data-panel="products">
@@ -124,7 +131,7 @@ export default function ProductsPanel() {
         <input placeholder="Search products" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
-      {filtered.map((p) => (
+      {paged.map((p) => (
         <div className="admin-item-row" key={p.id}>
           <img src={p.image_url || '/images/placeholder.jpeg'} alt="" />
           <div className="info">
@@ -143,6 +150,7 @@ export default function ProductsPanel() {
       {!filtered.length && (
         <p style={{ color: 'var(--ink-faint)' }}>{search ? 'No products match your search.' : 'No products found.'}</p>
       )}
+      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
     </section>
   );
 }
