@@ -72,29 +72,37 @@ export default function ProductsPanel() {
 
       <BottomSheet open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit Product' : 'Add New Product'}>
         {form && (
-          <form onSubmit={saveForm} className="admin-inline-form">
-            <input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-            <CustomSelect
-              value={form.category_id || ''} onChange={(v) => setForm({ ...form, category_id: v })}
-              options={[['', 'Select category'], ...categories.map((c) => [String(c.id), c.title])]}
-            />
-            <input placeholder="Price (₹)" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
-            <input placeholder="Bulk price (₹)" type="number" value={form.bulk_price} onChange={(e) => setForm({ ...form, bulk_price: e.target.value })} />
-            <input placeholder="Image path" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
-            <input placeholder="Colour key (e.g. purple)" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
-            <input placeholder="Colour label (e.g. Royal Purple)" value={form.color_label} onChange={(e) => setForm({ ...form, color_label: e.target.value })} />
-            <input type="color" value={form.color_hex} onChange={(e) => setForm({ ...form, color_hex: e.target.value })} style={{ height: 40 }} />
-            <input placeholder="Default size (e.g. 7 x 5.5 cm)" value={form.size} onChange={(e) => setForm({ ...form, size: e.target.value })} />
-            <input className="full" placeholder="Size options, comma-separated (e.g. 7 x 5.5 cm, 9 x 7 cm)" value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} />
-            <input placeholder="Rating (e.g. 4.8)" type="number" step="0.1" min="0" max="5" value={form.rating} onChange={(e) => setForm({ ...form, rating: e.target.value })} />
-            <input placeholder="Review count" type="number" min="0" value={form.reviews_count} onChange={(e) => setForm({ ...form, reviews_count: e.target.value })} />
-            <textarea className="full" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-            <CustomSelect
-              value={form.badge_tag} onChange={(v) => setForm({ ...form, badge_tag: v })}
-              options={[['None', 'No badge'], ['New', 'New'], ['Bestseller', 'Bestseller']]}
-            />
-            <button type="submit" className="btn btn-primary btn-sm full">{form.id ? 'Save Changes' : 'Add Product'}</button>
-            <button type="button" className="btn btn-outline btn-sm full" onClick={() => setForm(null)}>Cancel</button>
+          <form onSubmit={saveForm}>
+            <div className="bottom-sheet-scroll admin-inline-form">
+              <input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+              <CustomSelect
+                value={form.category_id || ''} onChange={(v) => setForm({ ...form, category_id: v })}
+                options={[['', 'Select category'], ...categories.map((c) => [String(c.id), c.title])]}
+              />
+              <input placeholder="Price (₹)" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
+              <input placeholder="Bulk price (₹)" type="number" value={form.bulk_price} onChange={(e) => setForm({ ...form, bulk_price: e.target.value })} />
+              <input placeholder="Image path" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+              <input placeholder="Colour key (e.g. purple)" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
+              <input placeholder="Colour label (e.g. Royal Purple)" value={form.color_label} onChange={(e) => setForm({ ...form, color_label: e.target.value })} />
+              <div className="admin-color-field">
+                <span className="admin-color-swatch" style={{ background: form.color_hex || '#cccccc' }}>
+                  <input type="color" value={form.color_hex || '#cccccc'} onChange={(e) => setForm({ ...form, color_hex: e.target.value })} aria-label="Pick colour" />
+                </span>
+                <input placeholder="#6A3FA0" value={form.color_hex} onChange={(e) => setForm({ ...form, color_hex: e.target.value })} />
+              </div>
+              <input placeholder="Default size (e.g. 7 x 5.5 cm)" value={form.size} onChange={(e) => setForm({ ...form, size: e.target.value })} />
+              <input className="full" placeholder="Size options, comma-separated (e.g. 7 x 5.5 cm, 9 x 7 cm)" value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} />
+              <input placeholder="Rating (e.g. 4.8)" type="number" step="0.1" min="0" max="5" value={form.rating} onChange={(e) => setForm({ ...form, rating: e.target.value })} />
+              <input placeholder="Review count" type="number" min="0" value={form.reviews_count} onChange={(e) => setForm({ ...form, reviews_count: e.target.value })} />
+              <textarea className="full" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              <CustomSelect
+                value={form.badge_tag} onChange={(v) => setForm({ ...form, badge_tag: v })}
+                options={[['None', 'No badge'], ['New', 'New'], ['Bestseller', 'Bestseller']]}
+              />
+            </div>
+            <div className="bottom-sheet-footer">
+              <button type="submit" className="btn btn-primary btn-sm">{form.id ? 'Save Changes' : 'Add Product'}</button>
+            </div>
           </form>
         )}
       </BottomSheet>

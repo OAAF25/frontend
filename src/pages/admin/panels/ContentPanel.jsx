@@ -136,38 +136,41 @@ export default function ContentPanel({ section }) {
 
       <BottomSheet open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit Item' : 'Add New Item'}>
         {form && (
-          <form onSubmit={saveForm} className="admin-inline-form">
-            {meta.fields.map((f) => {
-              if (f.type === 'textarea') {
+          <form onSubmit={saveForm}>
+            <div className="bottom-sheet-scroll admin-inline-form">
+              {meta.fields.map((f) => {
+                if (f.type === 'textarea') {
+                  return (
+                    <textarea
+                      key={f.key} className={f.full ? 'full' : ''} placeholder={f.label}
+                      value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                    />
+                  );
+                }
+                if (f.type === 'select') {
+                  return (
+                    <CustomSelect
+                      key={f.key}
+                      value={String(form[f.key] || f.options[0])}
+                      onChange={(v) => setForm({ ...form, [f.key]: Number(v) })}
+                      options={f.options.map((o) => [String(o), String(o)])}
+                    />
+                  );
+                }
                 return (
-                  <textarea
-                    key={f.key} className={f.full ? 'full' : ''} placeholder={f.label}
-                    value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                  />
-                );
-              }
-              if (f.type === 'select') {
-                return (
-                  <CustomSelect
+                  <input
                     key={f.key}
-                    value={String(form[f.key] || f.options[0])}
-                    onChange={(v) => setForm({ ...form, [f.key]: Number(v) })}
-                    options={f.options.map((o) => [String(o), String(o)])}
+                    className={f.full ? 'full' : ''}
+                    placeholder={f.label}
+                    value={form[f.key] || ''}
+                    onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
                   />
                 );
-              }
-              return (
-                <input
-                  key={f.key}
-                  className={f.full ? 'full' : ''}
-                  placeholder={f.label}
-                  value={form[f.key] || ''}
-                  onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                />
-              );
-            })}
-            <button type="submit" className="btn btn-primary btn-sm full">{form.id ? 'Save Changes' : 'Add Item'}</button>
-            <button type="button" className="btn btn-outline btn-sm full" onClick={() => setForm(null)}>Cancel</button>
+              })}
+            </div>
+            <div className="bottom-sheet-footer">
+              <button type="submit" className="btn btn-primary btn-sm">{form.id ? 'Save Changes' : 'Add Item'}</button>
+            </div>
           </form>
         )}
       </BottomSheet>
