@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/StatusBadge';
 import BottomSheet from '../../components/BottomSheet';
 import { downloadInvoicePdf } from '../../utils/invoicePdf';
@@ -23,6 +24,7 @@ export default function OrderDetail() {
   const [shipping, setShipping] = useState(false);
   const [tracking, setTracking] = useState(null); // { loading, data, error }
   const [confirmAction, setConfirmAction] = useState(null); // { type: 'advance' | 'cancel', title, body, confirmLabel }
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (!loading && user?.role !== 'admin') navigate('/login');
@@ -51,9 +53,38 @@ export default function OrderDetail() {
   }
 
   async function cancelOrder() {
-    await api.put(`/admin/orders/${order.id}/cancel`);
+    const { data } = await api.put(`/admin/orders/${order.id}/cancel`);
     setConfirmAction(null);
     load();
+    showToast(data.refund_message || 'Order cancelled', data.refunded ? 'fa-rotate-left' : 'fa-circle-check');
+  }
+
+  const [retrying, setRetrying] = useState(false);
+  async function retryRefund() {
+    setRetrying(true);
+    try {
+      const { data } = await api.put(`/admin/orders/${order.id}/retry-refund`);
+      load();
+      showToast(data.refund_message || 'Refund retried', data.refunded ? 'fa-rotate-left' : 'fa-circle-check');
+    } catch (e) {
+      alert(e.response?.data?.error || 'Could not retry the refund.');
+    } finally {
+      setRetrying(false);
+    }
+  }
+
+  const [restoring, setRestoring] = useState(false);
+  async function restoreOrder() {
+    setRestoring(true);
+    try {
+      const { data } = await api.put(`/admin/orders/${order.id}/restore`);
+      load();
+      showToast(`Order restored to ${data.status}`, 'fa-rotate-left');
+    } catch (e) {
+      alert(e.response?.data?.error || 'Could not restore the order.');
+    } finally {
+      setRestoring(false);
+    }
   }
 
   function askAdvance() {
@@ -132,6 +163,25 @@ export default function OrderDetail() {
             <h4 className="mint"><i className="fa-solid fa-credit-card"></i> Payment</h4>
             <div className="field-list">
               <div className="field-row"><span className="field-label">Method:</span> {order.payment_method || '—'}</div>
+              {order.razorpay_payment_id && (
+                <div className="field-row"><span className="field-label">Payment ID:</span> {order.razorpay_payment_id}</div>
+              )}
+              {order.razorpay_order_id && (
+                <div className="field-row"><span className="field-label">Razorpay Order:</span> {order.razorpay_order_id}</div>
+              )}
+              {order.refund_status && order.refund_status !== 'failed' && (
+                <div className="field-row"><span className="field-label">Refund:</span> {order.refund_status} (ID: {order.refund_id})</div>
+              )}
+              {order.refund_status === 'failed' && (
+                <>
+                  <div className="field-row" style={{ color: 'var(--rose-dark)' }}>
+                    <span className="field-label">Refund failed:</span> {order.refund_error || 'Unknown error'}
+                  </div>
+                  <button type="button" className="admin-mini-btn" style={{ marginTop: 4, alignSelf: 'flex-start' }} disabled={retrying} onClick={retryRefund}>
+                    {retrying ? 'Retrying…' : 'Retry Refund'}
+                  </button>
+                </>
+              )}
             </div>
 
             <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Items</h4>
@@ -195,7 +245,15 @@ export default function OrderDetail() {
             )}
 
             <h4 className="peach"><i className="fa-solid fa-list-check"></i> Update Status</h4>
-            {order.status === 'Cancelled' || order.status === 'Delivered' ? (
+            {order.status === 'Cancelled' ? (
+              order.refund_id ? (
+                <p style={{ color: 'var(--ink-faint)' }}>This order was already refunded and can't be restored. Place a new order instead.</p>
+              ) : (
+                <button type="button" className="btn btn-outline" disabled={restoring} onClick={restoreOrder}>
+                  {restoring ? 'Restoring…' : 'Un-cancel This Order'}
+                </button>
+              )
+            ) : order.status === 'Delivered' ? (
               <p style={{ color: 'var(--ink-faint)' }}>No further action for this order.</p>
             ) : order.status === 'Out for Delivery' ? (
               <div className="order-detail-actions">

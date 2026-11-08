@@ -3,24 +3,47 @@ import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
 import OrderStepper from '../components/OrderStepper';
+import BottomSheet from '../components/BottomSheet';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import api from '../api/client';
 import { downloadInvoicePdf } from '../utils/invoicePdf';
 
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const CANCELLABLE_STATUSES = ['Placed', 'Confirmed'];
 
 export default function OrderDetail() {
   const { user } = useAuth();
   const { code } = useParams();
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const { showToast } = useToast();
 
-  useEffect(() => {
-    if (!user) return;
+  function load() {
     api.get(`/orders/${code}`)
       .then((r) => setOrder(r.data.order))
       .catch(() => setError(true));
+  }
+  useEffect(() => {
+    if (!user) return;
+    load();
   }, [user, code]);
+
+  async function cancelOrder() {
+    setCancelling(true);
+    try {
+      const { data } = await api.put(`/orders/${code}/cancel`);
+      setConfirmCancel(false);
+      load();
+      showToast(data.refund_message || 'Order cancelled', data.refunded ? 'fa-rotate-left' : 'fa-circle-check');
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not cancel the order.');
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   return (
     <Layout>
@@ -69,6 +92,12 @@ export default function OrderDetail() {
               <h4 className="mint"><i className="fa-solid fa-credit-card"></i> Payment</h4>
               <div className="field-list">
                 <div className="field-row"><span className="field-label">Method:</span> {order.payment_method || '—'}</div>
+                {order.razorpay_payment_id && (
+                  <div className="field-row"><span className="field-label">Payment ID:</span> {order.razorpay_payment_id}</div>
+                )}
+                {order.refund_status && (
+                  <div className="field-row"><span className="field-label">Refund:</span> {order.refund_status === 'failed' ? 'Failed — contact support' : 'Processed (5-7 business days)'}</div>
+                )}
               </div>
 
               <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Items</h4>
@@ -86,10 +115,28 @@ export default function OrderDetail() {
               <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => downloadInvoicePdf(order)}>
                 <i className="fa-solid fa-download"></i> Download Invoice
               </button>
+
+              {CANCELLABLE_STATUSES.includes(order.status) && (
+                <button className="btn btn-outline btn-block" style={{ marginTop: 10 }} type="button" onClick={() => setConfirmCancel(true)}>
+                  <i className="fa-solid fa-xmark"></i> Cancel Order
+                </button>
+              )}
             </div>
           </div>
         )}
       </div>
+
+      <BottomSheet open={confirmCancel} onClose={() => setConfirmCancel(false)} title="Cancel Order">
+        <div className="bottom-sheet-confirm">
+          <p>Cancel order <strong>{order?.order_code}</strong>? This can't be undone.</p>
+          <div className="bottom-sheet-confirm-actions">
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmCancel(false)}>Keep Order</button>
+            <button type="button" className="btn btn-primary btn-sm" style={{ background: 'var(--rose-dark)' }} disabled={cancelling} onClick={cancelOrder}>
+              {cancelling ? 'Cancelling…' : 'Cancel Order'}
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
     </Layout>
   );
 }

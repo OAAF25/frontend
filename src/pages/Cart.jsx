@@ -23,14 +23,63 @@ export default function Cart() {
     e.preventDefault();
     setPlacing(true);
     try {
-      await api.post('/orders', { items, address, payment_method: payment });
-      clearCart();
-      navigate('/orders');
+      if (payment === 'Razorpay') {
+        await payWithRazorpay();
+      } else {
+        await api.post('/orders', { items, address, payment_method: 'COD' });
+        clearCart();
+        navigate('/orders', { replace: true });
+      }
     } catch (err) {
-      alert(err.response?.data?.error || 'Could not place the order.');
+      if (err.message !== 'Payment cancelled.') {
+        alert(err.response?.data?.error || err.message || 'Could not place the order.');
+      }
     } finally {
       setPlacing(false);
     }
+  }
+
+  async function payWithRazorpay() {
+    if (!window.Razorpay) {
+      alert('Payment is still loading — please try again in a moment.');
+      return;
+    }
+
+    const { data } = await api.post('/payments/razorpay/order', { items });
+
+    await new Promise((resolve, reject) => {
+      const rzp = new window.Razorpay({
+        key: data.key_id,
+        order_id: data.order_id,
+        amount: data.amount,
+        currency: 'INR',
+        name: 'ONE ABOVE ALL',
+        description: 'Handmade pouches',
+        image: '/images/logo/logo2-removebg.png',
+        prefill: { name: address.name, contact: address.phone },
+        theme: { color: '#B4616F' },
+        handler: async (response) => {
+          try {
+            await api.post('/orders', {
+              items, address, payment_method: 'Razorpay',
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            clearCart();
+            navigate('/orders', { replace: true });
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        },
+        modal: {
+          ondismiss: () => reject(new Error('Payment cancelled.')),
+        },
+      });
+      rzp.on('payment.failed', () => reject(new Error('Payment failed. Please try again.')));
+      rzp.open();
+    });
   }
 
   function sendOnWhatsApp() {
