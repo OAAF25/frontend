@@ -28,9 +28,9 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/orders" element={<Orders />} />
-      <Route path="/orders/:id" element={<OrderDetail />} />
+      <Route path="/orders/:code" element={<OrderDetail />} />
       <Route path="/admin" element={<AdminDashboard />} />
-      <Route path="/admin/orders/:id" element={<AdminOrderDetail />} />
+      <Route path="/admin/orders/:code" element={<AdminOrderDetail />} />
     </Routes>
   );
 }

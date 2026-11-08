@@ -42,7 +42,7 @@ export default function OrdersPanel() {
 
       <div className="sales-row-list">
         {paged.map((o) => (
-          <div className="sales-row" key={o.id} onClick={() => navigate(`/admin/orders/${o.id}`, { state: { fromTab: 'orders' } })}>
+          <div className="sales-row" key={o.id} onClick={() => navigate(`/admin/orders/${o.order_code}`, { state: { fromTab: 'orders' } })}>
             <span className="sms-id">{o.order_code}</span>
             <span className="sms-meta">{o.user_name} · {new Date(o.placed_at).toLocaleDateString('en-IN')} · ₹{o.total_amount}</span>
             <StatusBadge status={o.status} />

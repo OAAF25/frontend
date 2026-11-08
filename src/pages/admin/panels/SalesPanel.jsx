@@ -52,7 +52,7 @@ export default function SalesPanel({ statRowRef }) {
       </div>
       <div className="sales-row-list">
         {orders.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((o) => (
-          <div className="sales-row" key={o.id} onClick={() => navigate(`/admin/orders/${o.id}`, { state: { fromTab: 'sales' } })}>
+          <div className="sales-row" key={o.id} onClick={() => navigate(`/admin/orders/${o.order_code}`, { state: { fromTab: 'sales' } })}>
             <span className="sms-id">{o.order_code}</span>
             <span className="sms-meta">{new Date(o.placed_at).toLocaleDateString('en-IN')} · ₹{o.total_amount}</span>
             <StatusBadge status={o.status} />

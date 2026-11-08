@@ -67,7 +67,7 @@ export default function Orders() {
             <>
               <div className="sales-row-list">
                 {paged.map((o) => (
-                  <div className="sales-row" key={o.id} onClick={() => navigate(`/orders/${o.id}`)}>
+                  <div className="sales-row" key={o.id} onClick={() => navigate(`/orders/${o.order_code}`)}>
                     <span className="sms-id">{o.order_code}</span>
                     <span className="sms-meta">
                       {new Date(o.placed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {fmt(o.total_amount)}

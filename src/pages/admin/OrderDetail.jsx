@@ -4,6 +4,7 @@ import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import StatusBadge from '../../components/StatusBadge';
 import BottomSheet from '../../components/BottomSheet';
+import { downloadInvoicePdf } from '../../utils/invoicePdf';
 
 const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
@@ -14,7 +15,7 @@ const DELHIVERY_ENABLED = false;
 export default function OrderDetail() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { code } = useParams();
   const location = useLocation();
   const backTo = `/admin?tab=${location.state?.fromTab || 'sales'}`;
   const [order, setOrder] = useState(null);
@@ -28,20 +29,20 @@ export default function OrderDetail() {
   }, [loading, user, navigate]);
 
   function load() {
-    api.get(`/admin/orders/${id}`).then((r) => setOrder(r.data.order));
+    api.get(`/admin/orders/${code}`).then((r) => setOrder(r.data.order));
   }
-  useEffect(load, [id]);
+  useEffect(load, [code]);
 
   async function advance() {
     const next = STATUS_FLOW[STATUS_FLOW.indexOf(order.status) + 1];
-    await api.put(`/admin/orders/${id}/advance`, { status: next });
+    await api.put(`/admin/orders/${order.id}/advance`, { status: next });
     setConfirmAction(null);
     load();
   }
 
   async function confirmDelivery() {
     try {
-      await api.put(`/admin/orders/${id}/confirm-delivery`, { otp });
+      await api.put(`/admin/orders/${order.id}/confirm-delivery`, { otp });
       setOtp('');
       load();
     } catch (e) {
@@ -50,7 +51,7 @@ export default function OrderDetail() {
   }
 
   async function cancelOrder() {
-    await api.put(`/admin/orders/${id}/cancel`);
+    await api.put(`/admin/orders/${order.id}/cancel`);
     setConfirmAction(null);
     load();
   }
@@ -77,7 +78,7 @@ export default function OrderDetail() {
   async function shipDelhivery() {
     setShipping(true);
     try {
-      await api.put(`/admin/orders/${id}/ship-delhivery`);
+      await api.put(`/admin/orders/${order.id}/ship-delhivery`);
       load();
     } catch (e) {
       alert(e.response?.data?.error || 'Could not create the Delhivery shipment.');
@@ -89,53 +90,11 @@ export default function OrderDetail() {
   async function loadTracking() {
     setTracking({ loading: true });
     try {
-      const r = await api.get(`/admin/orders/${id}/delhivery-tracking`);
+      const r = await api.get(`/admin/orders/${order.id}/delhivery-tracking`);
       setTracking({ loading: false, data: r.data.tracking });
     } catch (e) {
       setTracking({ loading: false, error: e.response?.data?.error || 'Could not fetch tracking.' });
     }
-  }
-
-  function downloadInvoice() {
-    if (!order) return;
-    const itemsRows = order.items.map((it) =>
-      `<tr><td>${it.product_name}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">${fmt(it.unit_price)}</td><td style="text-align:right;">${fmt(it.line_total)}</td></tr>`
-    ).join('');
-    const addr = `${order.address_name}<br>${order.address_line}<br>${order.address_city} – ${order.address_pin}<br>${order.address_phone}`;
-    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${order.order_code}</title>
-      <style>
-        body{font-family:Georgia,'Times New Roman',serif;color:#2B1C20;max-width:680px;margin:40px auto;padding:0 24px;}
-        h1{font-size:1.5rem;color:#5B2A3A;margin-bottom:2px;}
-        .muted{color:#8a7872;font-size:0.84rem;}
-        .head-row{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #5B2A3A;padding-bottom:18px;margin-bottom:24px;}
-        .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:#F3E6DE;color:#5B2A3A;font-size:0.76rem;font-weight:bold;}
-        .cols{display:flex;justify-content:space-between;gap:24px;margin-bottom:26px;}
-        .cols h3{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:#8a7872;margin-bottom:6px;}
-        table{width:100%;border-collapse:collapse;margin-bottom:20px;}
-        th{background:#5B2A3A;color:#E9C98A;text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;padding:10px 12px;}
-        td{padding:10px 12px;border-bottom:1px solid #eee;font-size:0.88rem;}
-        .total-row{text-align:right;font-size:1.2rem;font-weight:bold;color:#5B2A3A;padding:14px 12px 0;}
-        footer{margin-top:30px;text-align:center;color:#8a7872;font-size:0.78rem;}
-      </style></head><body>
-      <div class="head-row"><div><h1>ONE ABOVE ALL</h1><span class="muted">Handmade Pouches</span></div>
-      <div style="text-align:right;"><strong>Invoice</strong><br><span class="muted">${order.order_code}</span><br><span class="badge">${order.status}</span></div></div>
-      <div class="cols">
-        <div><h3>Billed To</h3>${order.user_name}<br>${order.user_email || ''}<br>${addr}</div>
-        <div><h3>Order Info</h3>Date: ${new Date(order.placed_at).toLocaleString('en-IN')}<br>Payment: ${order.payment_method || '—'}</div>
-      </div>
-      <table><thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Price</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${itemsRows}</tbody></table>
-      <div class="total-row">Total: ${fmt(order.total_amount)}</div>
-      <footer>This is a demo invoice generated by the ONE ABOVE ALL admin dashboard.</footer>
-      </body></html>`;
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Invoice-${order.order_code}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   if (!user || user.role !== 'admin') return null;
@@ -177,7 +136,7 @@ export default function OrderDetail() {
             </div>
             <div className="drawer-row-total"><span>Total</span><strong>{fmt(order.total_amount)}</strong></div>
 
-            <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={downloadInvoice}>
+            <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => downloadInvoicePdf(order)}>
               <i className="fa-solid fa-download"></i> Download Invoice
             </button>
 
