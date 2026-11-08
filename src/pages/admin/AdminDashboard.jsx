@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import SalesPanel from './panels/SalesPanel';
 import OrdersPanel from './panels/OrdersPanel';
@@ -7,7 +7,6 @@ import ProductsPanel from './panels/ProductsPanel';
 import ContentPanel from './panels/ContentPanel';
 import FeaturedPanel from './panels/FeaturedPanel';
 import ReviewsPanel from './panels/ReviewsPanel';
-import OrderDrawer from './OrderDrawer';
 
 const TABS = [
   { key: 'sales', label: 'Sales', icon: 'fa-chart-line' },
@@ -24,9 +23,9 @@ const TABS = [
 export default function AdminDashboard() {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState('sales');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTab] = useState(searchParams.get('tab') || 'sales');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [openOrderId, setOpenOrderId] = useState(null);
   const statRowRef = useRef(null);
 
   useEffect(() => {
@@ -55,12 +54,13 @@ export default function AdminDashboard() {
 
   function selectTab(key) {
     setTab(key);
+    setSearchParams({ tab: key }, { replace: true });
     setSidebarOpen(false);
   }
 
   function renderPanel() {
     switch (tab) {
-      case 'sales': return <SalesPanel onOpenOrder={setOpenOrderId} statRowRef={statRowRef} />;
+      case 'sales': return <SalesPanel statRowRef={statRowRef} />;
       case 'orders': return <OrdersPanel />;
       case 'products': return <ProductsPanel />;
       case 'featured': return <FeaturedPanel />;
@@ -107,8 +107,6 @@ export default function AdminDashboard() {
           <div className="admin-content">{renderPanel()}</div>
         </div>
       </main>
-
-      <OrderDrawer orderId={openOrderId} onClose={() => setOpenOrderId(null)} />
     </>
   );
 }

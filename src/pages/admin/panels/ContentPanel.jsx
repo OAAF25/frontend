@@ -31,6 +31,7 @@ const SECTION_META = {
     title: 'See Them in Action',
     titleField: 'title',
     subField: 'subtitle',
+    hasSearch: true,
     fields: [
       { key: 'title', label: 'Title' },
       { key: 'subtitle', label: 'Subtitle' },
@@ -41,6 +42,7 @@ const SECTION_META = {
     title: 'Customer Love',
     titleField: 'customer_name',
     subField: 'product_name',
+    hasSearch: true,
     fields: [
       { key: 'customer_name', label: 'Customer name' },
       { key: 'initials', label: 'Initials (e.g. AS)' },
@@ -53,6 +55,7 @@ const SECTION_META = {
     title: 'Instagram Reels',
     titleField: 'reel_id',
     subField: 'caption',
+    hasSearch: true,
     fields: [
       { key: 'reel_id', label: 'Reel ID (from the instagram.com/reel/XXXXX/ URL)' },
       { key: 'caption', label: 'Caption (optional, used as the embed title)' },

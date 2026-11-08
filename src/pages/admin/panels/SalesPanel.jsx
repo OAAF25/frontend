@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
 import Pagination from '../../../components/Pagination';
+import BottomSheet from '../../../components/BottomSheet';
 
 const PER_PAGE = 8;
 
-export default function SalesPanel({ onOpenOrder, statRowRef }) {
+export default function SalesPanel({ statRowRef }) {
+  const navigate = useNavigate();
   const [stats, setStats] = useState({ orders: 0, revenue: 0, average: 0 });
   const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState('');
@@ -49,7 +52,7 @@ export default function SalesPanel({ onOpenOrder, statRowRef }) {
       </div>
       <div className="sales-row-list">
         {orders.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((o) => (
-          <div className="sales-row" key={o.id} onClick={() => onOpenOrder(o.id)}>
+          <div className="sales-row" key={o.id} onClick={() => navigate(`/admin/orders/${o.id}`, { state: { fromTab: 'sales' } })}>
             <span className="sms-id">{o.order_code}</span>
             <span className="sms-meta">{new Date(o.placed_at).toLocaleDateString('en-IN')} · ₹{o.total_amount}</span>
             <StatusBadge status={o.status} />
@@ -64,18 +67,16 @@ export default function SalesPanel({ onOpenOrder, statRowRef }) {
       </div>
       <Pagination page={page} totalPages={Math.max(1, Math.ceil(orders.length / PER_PAGE))} onChange={setPage} />
 
-      <div className={`modal-overlay admin-filter-overlay${showFilter ? ' open' : ''}`}>
-        <div className="modal-box admin-filter-modal">
-          <button className="modal-close" type="button" aria-label="Close" onClick={() => setShowFilter(false)}><i className="fa-solid fa-xmark"></i></button>
-          <h3>Filter by Date</h3>
+      <BottomSheet open={showFilter} onClose={() => setShowFilter(false)} title="Filter by Date">
+        <div className="bottom-sheet-scroll admin-inline-form" style={{ gridTemplateColumns: '1fr' }}>
           <div className="form-field"><label>From</label><input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} /></div>
           <div className="form-field"><label>To</label><input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></div>
-          <div className="admin-filter-modal-actions">
-            <button className="btn btn-outline btn-sm" type="button" onClick={() => { setRange({ from: '', to: '' }); load({ from: '', to: '' }); setShowFilter(false); }}>All Time</button>
-            <button className="btn btn-primary btn-sm" type="button" onClick={() => { load(range); setShowFilter(false); }}>Apply</button>
-          </div>
         </div>
-      </div>
+        <div className="bottom-sheet-footer" style={{ display: 'flex', gap: 10 }}>
+          <button className="btn btn-outline btn-sm" type="button" style={{ width: 'auto', flex: '0 0 auto' }} onClick={() => { setRange({ from: '', to: '' }); load({ from: '', to: '' }); setShowFilter(false); }}>All Time</button>
+          <button className="btn btn-primary btn-sm" type="button" style={{ width: 'auto', flex: 1 }} onClick={() => { load(range); setShowFilter(false); }}>Apply</button>
+        </div>
+      </BottomSheet>
     </section>
   );
 }

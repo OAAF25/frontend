@@ -11,6 +11,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Orders from './pages/Orders';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import OrderDetail from './pages/admin/OrderDetail';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/admin" element={<AdminDashboard />} />
+      <Route path="/admin/orders/:id" element={<OrderDetail />} />
     </Routes>
   );
 }

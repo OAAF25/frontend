@@ -9,6 +9,7 @@ const PER_PAGE = 8;
 export default function FeaturedPanel() {
   const [products, setProducts] = useState([]);
   const [selected, setSelected] = useState({}); // productId -> { enabled, priority }
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const { showToast } = useToast();
 
@@ -40,6 +41,10 @@ export default function FeaturedPanel() {
     showToast('Featured products saved', 'fa-circle-check');
   }
 
+  const filtered = search
+    ? products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
+    : products;
+
   return (
     <section className="admin-panel active" data-panel="featured">
       <div className="admin-panel-head">
@@ -47,7 +52,13 @@ export default function FeaturedPanel() {
         <button className="btn btn-primary btn-sm" onClick={save}>Save Order</button>
       </div>
       <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Tick the products you want on the homepage "Loved by you" row, and set a priority number (lower shows first).</p>
-      {products.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((p) => (
+
+      <div className="admin-search-box">
+        <i className="fa-solid fa-magnifying-glass"></i>
+        <input placeholder="Search products" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+      </div>
+
+      {filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((p) => (
         <div className="admin-item-row" key={p.id}>
           <img src={p.image_url || '/images/placeholder.jpeg'} alt="" />
           <div className="info"><strong>{p.name}</strong><span>{p.category_title} · ₹{p.price}</span></div>
@@ -64,7 +75,10 @@ export default function FeaturedPanel() {
           </div>
         </div>
       ))}
-      <Pagination page={page} totalPages={Math.max(1, Math.ceil(products.length / PER_PAGE))} onChange={setPage} />
+      {!filtered.length && (
+        <p style={{ color: 'var(--ink-faint)' }}>{search ? 'No products match your search.' : 'No products found.'}</p>
+      )}
+      <Pagination page={page} totalPages={Math.max(1, Math.ceil(filtered.length / PER_PAGE))} onChange={setPage} />
     </section>
   );
 }
