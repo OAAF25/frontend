@@ -58,6 +58,26 @@ export default function Cart() {
         image: '/images/logo/logo2-removebg.png',
         prefill: { name: address.name, contact: address.phone },
         theme: { color: '#B4616F' },
+        // One combined list (no separate "Recommended" section, no duplicate
+        // UPI entry) with UPI listed first, since most customers pay via UPI.
+        config: {
+          display: {
+            blocks: {
+              payment_methods: {
+                name: 'Payment Methods',
+                instruments: [
+                  { method: 'upi' },
+                  { method: 'card' },
+                  { method: 'netbanking' },
+                  { method: 'wallet' },
+                  { method: 'paylater' },
+                ],
+              },
+            },
+            sequence: ['block.payment_methods'],
+            preferences: { show_default_blocks: false },
+          },
+        },
         handler: async (response) => {
           try {
             await api.post('/orders', {

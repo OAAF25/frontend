@@ -10,7 +10,7 @@ import api from '../api/client';
 import { downloadInvoicePdf } from '../utils/invoicePdf';
 
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
-const CANCELLABLE_STATUSES = ['Placed', 'Confirmed'];
+const CANCELLABLE_STATUSES = ['Placed'];
 
 export default function OrderDetail() {
   const { user } = useAuth();
@@ -120,6 +120,19 @@ export default function OrderDetail() {
                 <button className="btn btn-outline btn-block" style={{ marginTop: 10 }} type="button" onClick={() => setConfirmCancel(true)}>
                   <i className="fa-solid fa-xmark"></i> Cancel Order
                 </button>
+              )}
+
+              {!CANCELLABLE_STATUSES.includes(order.status) && order.status !== 'Cancelled' && order.status !== 'Delivered' && (
+                <div style={{ marginTop: 10, padding: '14px 16px', background: 'var(--cream-soft)', borderRadius: 'var(--radius-md)', fontSize: '0.84rem', color: 'var(--ink-soft)' }}>
+                  <p style={{ marginBottom: 10 }}>This order is <strong>{order.status.toLowerCase()}</strong> and can no longer be cancelled here. To request a cancellation, message us on WhatsApp.</p>
+                  <a
+                    className="btn btn-wa btn-block"
+                    href={`https://wa.me/918882878046?text=${encodeURIComponent(`Hi, I'd like to cancel my order ${order.order_code}.`)}`}
+                    target="_blank" rel="noopener"
+                  >
+                    <i className="fa-brands fa-whatsapp"></i> Request Cancellation
+                  </a>
+                </div>
               )}
             </div>
           </div>
