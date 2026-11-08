@@ -6,6 +6,9 @@ import Pagination from '../../../components/Pagination';
 
 const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
 const PER_PAGE = 8;
+// Kill switch — flip DELHIVERY_ENABLED to 'true' in the backend .env, then set this to true,
+// to bring back the "Ship with Delhivery" / live tracking UI.
+const DELHIVERY_ENABLED = false;
 
 export default function OrdersPanel() {
   const [orders, setOrders] = useState([]);
@@ -13,6 +16,8 @@ export default function OrdersPanel() {
   const [showFilter, setShowFilter] = useState(false);
   const [filters, setFilters] = useState({ status: '', from: '', to: '' });
   const [page, setPage] = useState(1);
+  const [shippingId, setShippingId] = useState(null);
+  const [tracking, setTracking] = useState({}); // orderId -> { loading, open, history, error }
 
   function load(params = filters) {
     api.get('/admin/orders', { params }).then((r) => setOrders(r.data.orders));
@@ -43,6 +48,33 @@ export default function OrdersPanel() {
     load();
   }
 
+  async function shipDelhivery(order) {
+    setShippingId(order.id);
+    try {
+      await api.put(`/admin/orders/${order.id}/ship-delhivery`);
+      load();
+    } catch (e) {
+      alert(e.response?.data?.error || 'Could not create the Delhivery shipment.');
+    } finally {
+      setShippingId(null);
+    }
+  }
+
+  async function toggleTracking(order) {
+    const current = tracking[order.id];
+    if (current?.open) {
+      setTracking({ ...tracking, [order.id]: { ...current, open: false } });
+      return;
+    }
+    setTracking({ ...tracking, [order.id]: { loading: true, open: true } });
+    try {
+      const r = await api.get(`/admin/orders/${order.id}/delhivery-tracking`);
+      setTracking((prev) => ({ ...prev, [order.id]: { open: true, loading: false, data: r.data.tracking } }));
+    } catch (e) {
+      setTracking((prev) => ({ ...prev, [order.id]: { open: true, loading: false, error: e.response?.data?.error || 'Could not fetch tracking.' } }));
+    }
+  }
+
   const totalPages = Math.max(1, Math.ceil(orders.length / PER_PAGE));
   const paged = orders.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
@@ -64,6 +96,43 @@ export default function OrdersPanel() {
             <StatusBadge status={o.status} />
           </div>
           <p>{o.items.map((it) => `${it.product_name} ×${it.qty}`).join(', ')}</p>
+
+          {DELHIVERY_ENABLED && (o.delhivery_awb ? (
+            <div style={{ fontSize: '0.78rem', color: 'var(--ink-soft)', marginBottom: 8 }}>
+              <i className="fa-solid fa-truck-fast"></i> AWB: <strong>{o.delhivery_awb}</strong>
+              {o.delhivery_status && <> · {o.delhivery_status}</>}
+              {' '}
+              <button className="admin-mini-btn" style={{ marginLeft: 6 }} onClick={() => toggleTracking(o)}>
+                {tracking[o.id]?.open ? 'Hide Tracking' : 'Track'}
+              </button>
+            </div>
+          ) : o.status !== 'Cancelled' && (
+            <div style={{ marginBottom: 8 }}>
+              <button className="admin-mini-btn" disabled={shippingId === o.id} onClick={() => shipDelhivery(o)}>
+                {shippingId === o.id ? 'Creating shipment…' : 'Ship with Delhivery'}
+              </button>
+            </div>
+          ))}
+
+          {DELHIVERY_ENABLED && tracking[o.id]?.open && (
+            <div style={{ background: 'var(--cream-soft)', borderRadius: 10, padding: 12, marginBottom: 10, fontSize: '0.78rem' }}>
+              {tracking[o.id].loading && <span>Loading live tracking…</span>}
+              {tracking[o.id].error && <span style={{ color: 'var(--rose-dark)' }}>{tracking[o.id].error}</span>}
+              {tracking[o.id].data && (
+                <>
+                  <div style={{ marginBottom: 6 }}><strong>Status:</strong> {tracking[o.id].data.delivery_status || '—'}</div>
+                  {(tracking[o.id].data.transit_history || []).slice().reverse().map((h, i) => (
+                    <div key={i} style={{ padding: '4px 0', borderTop: i ? '1px dashed var(--line)' : 'none' }}>
+                      <div>{h.status}</div>
+                      <div style={{ color: 'var(--ink-faint)' }}>{h.transit_at_string}</div>
+                    </div>
+                  ))}
+                  {!(tracking[o.id].data.transit_history || []).length && <span>No tracking events yet.</span>}
+                </>
+              )}
+            </div>
+          )}
+
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             {o.status === 'Cancelled' || o.status === 'Delivered' ? (
               <span style={{ fontSize: '0.78rem', color: 'var(--ink-faint)' }}>No further action</span>

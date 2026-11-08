@@ -9,7 +9,7 @@ const PER_PAGE = 8;
 
 const EMPTY = {
   name: '', category_id: '', price: '', bulk_price: '', image_url: '', description: '', badge_tag: 'None',
-  color: '', color_label: '', color_hex: '#6A3FA0', size: '', sizes: '', rating: 4.8, reviews_count: 0,
+  color: '', color_label: '', color_hex: '#6A3FA0', size: '', sizes: '', rating: 4.8, reviews_count: 0, weight_grams: 150,
 };
 
 export default function ProductsPanel() {
@@ -101,6 +101,7 @@ export default function ProductsPanel() {
               <input className="full" placeholder="Size options, comma-separated (e.g. 7 x 5.5 cm, 9 x 7 cm)" value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} />
               <input placeholder="Rating (e.g. 4.8)" type="number" step="0.1" min="0" max="5" value={form.rating} onChange={(e) => setForm({ ...form, rating: e.target.value })} />
               <input placeholder="Review count" type="number" min="0" value={form.reviews_count} onChange={(e) => setForm({ ...form, reviews_count: e.target.value })} />
+              <input placeholder="Weight per piece (grams)" type="number" min="1" value={form.weight_grams} onChange={(e) => setForm({ ...form, weight_grams: e.target.value })} />
               <textarea className="full" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               <CustomSelect
                 value={form.badge_tag} onChange={(v) => setForm({ ...form, badge_tag: v })}
