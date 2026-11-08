@@ -72,27 +72,35 @@ export function downloadInvoicePdf(order) {
   doc.text('BILLED TO', marginX, colY);
   doc.text('ORDER INFO', 320, colY);
 
-  doc.setFont('times', 'normal');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...INK);
-  const billedLines = [
-    order.address_name || order.user_name || '',
-    order.user_email || null,
-    order.address_line,
-    `${order.address_city} - ${order.address_pin}`,
-    order.address_phone,
-  ].filter(Boolean);
-  doc.text(billedLines, marginX, colY + 18, { lineHeightFactor: 1.45 });
+  function fieldLine(x, y, label, value) {
+    doc.setFont('times', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(...MUTED);
+    doc.text(`${label}:`, x, y);
+    const labelW = doc.getTextWidth(`${label}: `);
+    doc.setFont('times', 'normal');
+    doc.setFontSize(10.5);
+    doc.setTextColor(...INK);
+    doc.text(String(value), x + labelW, y);
+  }
 
-  doc.setTextColor(...INK);
-  const orderInfoLines = [
-    `Date: ${new Date(order.placed_at).toLocaleString('en-IN')}`,
-    `Payment: ${order.payment_method || '—'}`,
+  const billedFields = [
+    ['Name', order.address_name || order.user_name || ''],
+    order.user_email ? ['Email', order.user_email] : null,
+    ['Address', order.address_line],
+    ['City', `${order.address_city} - ${order.address_pin}`],
+    ['Phone', order.address_phone],
+  ].filter(Boolean);
+  billedFields.forEach(([label, value], i) => fieldLine(marginX, colY + 18 + i * 16, label, value));
+
+  const orderInfoFields = [
+    ['Date', new Date(order.placed_at).toLocaleString('en-IN')],
+    ['Payment', order.payment_method || '—'],
   ];
-  doc.text(orderInfoLines, 320, colY + 18, { lineHeightFactor: 1.45 });
+  orderInfoFields.forEach(([label, value], i) => fieldLine(320, colY + 18 + i * 16, label, value));
 
   // Items table
-  const tableStartY = colY + 18 + billedLines.length * 15 + 26;
+  const tableStartY = colY + 18 + billedFields.length * 16 + 26;
   autoTable(doc, {
     startY: tableStartY,
     margin: { left: marginX, right: 48 },

@@ -116,13 +116,23 @@ export default function OrderDetail() {
 
           <div className="admin-drawer-body">
             <h4 className="sky"><i className="fa-solid fa-user"></i> Customer</h4>
-            <p>{order.user_name}{order.user_email ? <><br />{order.user_email}</> : null}</p>
+            <div className="field-list">
+              <div className="field-row"><span className="field-label">Name:</span> {order.user_name}</div>
+              {order.user_email && <div className="field-row"><span className="field-label">Email:</span> {order.user_email}</div>}
+            </div>
 
             <h4 className="lav"><i className="fa-solid fa-location-dot"></i> Delivery Address</h4>
-            <p>{order.address_name}, {order.address_line}, {order.address_city} – {order.address_pin}<br />{order.address_phone}</p>
+            <div className="field-list">
+              <div className="field-row"><span className="field-label">Name:</span> {order.address_name}</div>
+              <div className="field-row"><span className="field-label">Address:</span> {order.address_line}</div>
+              <div className="field-row"><span className="field-label">City:</span> {order.address_city} - {order.address_pin}</div>
+              <div className="field-row"><span className="field-label">Phone:</span> {order.address_phone}</div>
+            </div>
 
             <h4 className="mint"><i className="fa-solid fa-credit-card"></i> Payment</h4>
-            <p>{order.payment_method || '—'}</p>
+            <div className="field-list">
+              <div className="field-row"><span className="field-label">Method:</span> {order.payment_method || '—'}</div>
+            </div>
 
             <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Items</h4>
             <div className="drawer-items">

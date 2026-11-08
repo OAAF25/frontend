@@ -68,10 +68,13 @@ export default function Orders() {
               <div className="sales-row-list">
                 {paged.map((o) => (
                   <div className="sales-row" key={o.id} onClick={() => navigate(`/orders/${o.order_code}`)}>
-                    <span className="sms-id">{o.order_code}</span>
-                    <span className="sms-meta">
-                      {new Date(o.placed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {fmt(o.total_amount)}
-                    </span>
+                    <img className="sms-thumb" src={o.items[0]?.product_image || '/images/placeholder.jpeg'} alt="" />
+                    <div className="sms-info">
+                      <span className="sms-id">{o.order_code}</span>
+                      <span className="sms-meta">
+                        {new Date(o.placed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {fmt(o.total_amount)}
+                      </span>
+                    </div>
                     <StatusBadge status={o.status} />
                     <i className="fa-solid fa-chevron-right sms-chevron"></i>
                   </div>
