@@ -3,6 +3,7 @@ import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
 import BottomSheet from '../../../components/BottomSheet';
 import Pagination from '../../../components/Pagination';
+import ImageUpload from '../../../components/ImageUpload';
 import { useToast } from '../../../context/ToastContext';
 
 const PER_PAGE = 8;
@@ -19,6 +20,7 @@ export default function ProductsPanel() {
   const [form, setForm] = useState(null); // null = hidden, object = open (new or editing)
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [page, setPage] = useState(1);
+  const [saving, setSaving] = useState(false);
   const { showToast } = useToast();
 
   function load() {
@@ -40,16 +42,32 @@ export default function ProductsPanel() {
 
   async function saveForm(e) {
     e.preventDefault();
-    const payload = { ...form, sizes: form.sizes.split(',').map((s) => s.trim()).filter(Boolean) };
-    const wasEdit = !!form.id;
-    if (wasEdit) {
-      await api.put(`/admin/products/${form.id}`, payload);
-    } else {
-      await api.post('/admin/products', payload);
+    setSaving(true);
+    try {
+      let imageUrl = form.image_url;
+      if (form.image_file) {
+        const fd = new FormData();
+        fd.append('image', form.image_file);
+        const { data } = await api.post('/admin/upload', fd);
+        imageUrl = data.url;
+      }
+
+      const { image_file, ...rest } = form;
+      const payload = { ...rest, image_url: imageUrl, sizes: form.sizes.split(',').map((s) => s.trim()).filter(Boolean) };
+      const wasEdit = !!form.id;
+      if (wasEdit) {
+        await api.put(`/admin/products/${form.id}`, payload);
+      } else {
+        await api.post('/admin/products', payload);
+      }
+      setForm(null);
+      load();
+      showToast(wasEdit ? 'Product updated' : 'Product added', 'fa-circle-check');
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not save the product.');
+    } finally {
+      setSaving(false);
     }
-    setForm(null);
-    load();
-    showToast(wasEdit ? 'Product updated' : 'Product added', 'fa-circle-check');
   }
 
   async function toggleHidden(p) {
@@ -88,7 +106,13 @@ export default function ProductsPanel() {
               />
               <input placeholder="Price (₹)" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
               <input placeholder="Bulk price (₹)" type="number" value={form.bulk_price} onChange={(e) => setForm({ ...form, bulk_price: e.target.value })} />
-              <input placeholder="Image path" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+              <ImageUpload
+                key={form.id || 'new'}
+                value={form.image_url}
+                onFileSelect={(file) => setForm({ ...form, image_file: file })}
+                onRemove={() => setForm({ ...form, image_file: null, image_url: '' })}
+                label="product image"
+              />
               <input placeholder="Colour key (e.g. purple)" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
               <input placeholder="Colour label (e.g. Royal Purple)" value={form.color_label} onChange={(e) => setForm({ ...form, color_label: e.target.value })} />
               <div className="admin-color-field">
@@ -109,7 +133,9 @@ export default function ProductsPanel() {
               />
             </div>
             <div className="bottom-sheet-footer">
-              <button type="submit" className="btn btn-primary btn-sm">{form.id ? 'Save Changes' : 'Add Product'}</button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+                {saving ? 'Saving…' : form.id ? 'Save Changes' : 'Add Product'}
+              </button>
             </div>
           </form>
         )}

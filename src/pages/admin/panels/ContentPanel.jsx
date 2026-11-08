@@ -3,6 +3,7 @@ import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
 import BottomSheet from '../../../components/BottomSheet';
 import Pagination from '../../../components/Pagination';
+import ImageUpload from '../../../components/ImageUpload';
 
 const PER_PAGE = 8;
 
@@ -23,7 +24,7 @@ const SECTION_META = {
       { key: 'title', label: 'Title' },
       { key: 'slug', label: 'Slug (e.g. keychain — must match the products’ category)' },
       { key: 'subtitle', label: 'Subtitle (e.g. From ₹15/pc)' },
-      { key: 'image_url', label: 'Image path' },
+      { key: 'image_url', label: 'Image', type: 'image' },
       { key: 'link', label: 'Link (e.g. shop.html#keychain)' },
     ],
   },
@@ -35,7 +36,7 @@ const SECTION_META = {
     fields: [
       { key: 'title', label: 'Title' },
       { key: 'subtitle', label: 'Subtitle' },
-      { key: 'image_url', label: 'Image path' },
+      { key: 'image_url', label: 'Image', type: 'image' },
     ],
   },
   testimonials: {
@@ -70,6 +71,8 @@ export default function ContentPanel({ section }) {
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [page, setPage] = useState(1);
+  const [imageFile, setImageFile] = useState(null); // pending file for the section's `image` field, uploaded only on save
+  const [saving, setSaving] = useState(false);
 
   function load() {
     api.get(`/admin/content/${section}`).then((r) => setItems(r.data[section]));
@@ -78,17 +81,35 @@ export default function ContentPanel({ section }) {
   useEffect(load, [section]);
   useEffect(() => { setPage(1); }, [section, search]);
 
+  const imageField = meta.fields.find((f) => f.type === 'image');
+
   async function saveForm(e) {
     e.preventDefault();
-    const payload = { ...form, priority: form.priority || items.length + 1, is_enabled: form.id ? form.is_enabled : 1 };
-    if (payload.id) {
-      const { id, ...rest } = payload;
-      await api.put(`/admin/content/${section}/${id}`, rest);
-    } else {
-      await api.post(`/admin/content/${section}`, payload);
+    setSaving(true);
+    try {
+      let payload = { ...form, priority: form.priority || items.length + 1, is_enabled: form.id ? form.is_enabled : 1 };
+
+      if (imageField && imageFile) {
+        const fd = new FormData();
+        fd.append('image', imageFile);
+        const { data } = await api.post('/admin/upload', fd);
+        payload = { ...payload, [imageField.key]: data.url };
+      }
+
+      if (payload.id) {
+        const { id, ...rest } = payload;
+        await api.put(`/admin/content/${section}/${id}`, rest);
+      } else {
+        await api.post(`/admin/content/${section}`, payload);
+      }
+      setForm(null);
+      setImageFile(null);
+      load();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not save.');
+    } finally {
+      setSaving(false);
     }
-    setForm(null);
-    load();
   }
 
   async function remove(item) {
@@ -119,7 +140,7 @@ export default function ContentPanel({ section }) {
     <section className="admin-panel active" data-panel={section}>
       <div className="admin-panel-head">
         <h2>{meta.title}</h2>
-        <button className="btn btn-primary btn-sm" onClick={() => setForm({})}>+ Add Item</button>
+        <button className="btn btn-primary btn-sm" onClick={() => { setForm({}); setImageFile(null); }}>+ Add Item</button>
       </div>
 
       {meta.hasSearch && (
@@ -145,7 +166,7 @@ export default function ContentPanel({ section }) {
             <label style={{ fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: 4 }}>
               <input type="checkbox" checked={!!item.is_enabled} onChange={() => toggleEnabled(item)} /> Show
             </label>
-            <button className="admin-mini-btn" onClick={() => setForm(item)}>Edit</button>
+            <button className="admin-mini-btn" onClick={() => { setForm(item); setImageFile(null); }}>Edit</button>
             <button className="admin-mini-btn" onClick={() => setConfirmDelete(item)}>Delete</button>
           </div>
         </div>
@@ -155,11 +176,21 @@ export default function ContentPanel({ section }) {
       )}
       <Pagination page={page} totalPages={totalPages} onChange={setPage} />
 
-      <BottomSheet open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit Item' : 'Add New Item'}>
+      <BottomSheet open={!!form} onClose={() => { setForm(null); setImageFile(null); }} title={form?.id ? 'Edit Item' : 'Add New Item'}>
         {form && (
           <form onSubmit={saveForm}>
             <div className="bottom-sheet-scroll admin-inline-form">
               {meta.fields.map((f) => {
+                if (f.type === 'image') {
+                  return (
+                    <ImageUpload
+                      key={`${f.key}-${form.id || 'new'}`} label={f.label}
+                      value={form[f.key] || ''}
+                      onFileSelect={setImageFile}
+                      onRemove={() => { setImageFile(null); setForm({ ...form, [f.key]: '' }); }}
+                    />
+                  );
+                }
                 if (f.type === 'textarea') {
                   return (
                     <textarea
@@ -190,7 +221,9 @@ export default function ContentPanel({ section }) {
               })}
             </div>
             <div className="bottom-sheet-footer">
-              <button type="submit" className="btn btn-primary btn-sm">{form.id ? 'Save Changes' : 'Add Item'}</button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+                {saving ? 'Saving…' : form.id ? 'Save Changes' : 'Add Item'}
+              </button>
             </div>
           </form>
         )}
