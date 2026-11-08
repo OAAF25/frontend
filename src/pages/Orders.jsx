@@ -1,52 +1,47 @@
-import { Fragment, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
+import Pagination from '../components/Pagination';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 
-const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
-
-function OrderStepper({ status }) {
-  if (status === 'Cancelled') {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#8a3030', fontWeight: 600, fontSize: '0.88rem' }}>
-        <i className="fa-solid fa-circle-xmark"></i> This order was cancelled.
-      </div>
-    );
-  }
-  const currentIndex = STATUS_FLOW.indexOf(status);
-  return (
-    <div className="order-stepper">
-      {STATUS_FLOW.map((step, i) => (
-        <Fragment key={step}>
-          <div className={`step ${i < currentIndex ? 'done' : i === currentIndex ? 'current' : ''}`}>
-            <span className="dot">{i < currentIndex ? <i className="fa-solid fa-check"></i> : i + 1}</span>
-            <span className="label">{step}</span>
-          </div>
-          {i < STATUS_FLOW.length - 1 && <div className={`bar ${i < currentIndex ? 'done' : ''}`}></div>}
-        </Fragment>
-      ))}
-    </div>
-  );
-}
+const PER_PAGE = 8;
 
 export default function Orders() {
   const { user, loading } = useAuth();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     if (user) api.get('/orders').then((r) => setOrders(r.data.orders));
   }, [user]);
 
+  const filtered = search
+    ? orders.filter((o) => o.order_code.toLowerCase().includes(search.toLowerCase()))
+    : orders;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const paged = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  useEffect(() => { setPage(1); }, [search]);
+
   return (
     <Layout>
       <PageHeader crumb="My Orders" eyebrow="Track your pouches" title="My Orders" />
 
-      <section className="section-pad-sm">
-        <div className="container" style={{ maxWidth: 820 }}>
+      <section className="section-pad-sm" style={{ paddingBottom: 180 }}>
+        <div className="container" style={{ maxWidth: 680 }}>
+          {user && !!orders.length && (
+            <div className="admin-search-box" style={{ marginBottom: 20 }}>
+              <i className="fa-solid fa-magnifying-glass"></i>
+              <input placeholder="Search by Order ID" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+          )}
+
           {!loading && !user && (
             <div className="form-card reveal" style={{ padding: 40, textAlign: 'center' }}>
               <h3 style={{ fontSize: '1.1rem', marginBottom: 10 }}>Log in to see your orders</h3>
@@ -64,33 +59,27 @@ export default function Orders() {
             </div>
           )}
 
-          {orders.map((o) => (
-            <div className="order-card" key={o.id}>
-              <div className="top-row">
-                <div>
-                  <div className="order-id">{o.order_code}</div>
-                  <div className="order-meta">
-                    Placed {new Date(o.placed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {fmt(o.total_amount)}
-                  </div>
-                </div>
-                <StatusBadge status={o.status} />
-              </div>
-              <OrderStepper status={o.status} />
-              <div style={{ marginTop: 18 }}>
-                {o.items.map((it) => (
-                  <div className="item-row" key={it.id}>
-                    <img src={it.product_image} alt="" />
-                    <span>{it.product_name} × {it.qty}</span>
+          {user && !!orders.length && !filtered.length && (
+            <p style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: 30 }}>No orders match that ID.</p>
+          )}
+
+          {user && !!filtered.length && (
+            <>
+              <div className="sales-row-list">
+                {paged.map((o) => (
+                  <div className="sales-row" key={o.id} onClick={() => navigate(`/orders/${o.id}`)}>
+                    <span className="sms-id">{o.order_code}</span>
+                    <span className="sms-meta">
+                      {new Date(o.placed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {fmt(o.total_amount)}
+                    </span>
+                    <StatusBadge status={o.status} />
+                    <i className="fa-solid fa-chevron-right sms-chevron"></i>
                   </div>
                 ))}
               </div>
-              {o.status === 'Out for Delivery' && o.delivery_otp && (
-                <div className="otp-box">
-                  <i className="fa-solid fa-key"></i> <span>Share this OTP with the delivery person:</span> <strong>{o.delivery_otp}</strong>
-                </div>
-              )}
-            </div>
-          ))}
+              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+            </>
+          )}
         </div>
       </section>
     </Layout>
