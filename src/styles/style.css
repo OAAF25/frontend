@@ -591,8 +591,9 @@ section { position: relative; }
 .mobile-nav.open { transform: translateX(0); }
 .site-header.scrolled + .mobile-nav { top: 56px; }
 .menu-toggle.active { z-index: 500; position: relative; }
-.mobile-nav a {
+.mobile-nav a:not(.btn), .mobile-nav-logout {
   display: block;
+  width: 100%;
   padding: 14px 4px;
   font-family: var(--font-serif);
   font-size: 1.15rem;
@@ -600,7 +601,13 @@ section { position: relative; }
   border-bottom: 1px solid var(--line);
   color: var(--plum-deep);
   position: relative;
+  text-align: left;
 }
+.mobile-nav-logout { color: var(--rose-dark); border: none; border-bottom: 1px solid var(--line); outline: none; cursor: pointer; background: none; }
+.mobile-nav a:not(.btn) i, .mobile-nav-logout i {
+  width: 22px; margin-right: 6px; font-size: 0.95rem; color: var(--rose-dark); text-align: center;
+}
+.mobile-nav a.active i { color: var(--rose-dark); }
 .mobile-nav a.active { color: var(--rose-dark); padding-left: 18px; }
 .mobile-nav a.active::before {
   content: "";
