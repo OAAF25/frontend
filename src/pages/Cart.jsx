@@ -45,7 +45,7 @@ export default function Cart() {
       return;
     }
 
-    const { data } = await api.post('/payments/razorpay/order', { items });
+    const { data } = await api.post('/payments/razorpay/order', { items, address });
 
     await new Promise((resolve, reject) => {
       const rzp = new window.Razorpay({
@@ -80,8 +80,11 @@ export default function Cart() {
         },
         handler: async (response) => {
           try {
+            // Items/address aren't resent here — the backend already has
+            // them from the /payments/razorpay/order call, keyed by this
+            // same Razorpay order id, which is what it actually trusts.
             await api.post('/orders', {
-              items, address, payment_method: 'Razorpay',
+              payment_method: 'Razorpay',
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,

@@ -7,6 +7,7 @@ import ProductsPanel from './panels/ProductsPanel';
 import ContentPanel from './panels/ContentPanel';
 import FeaturedPanel from './panels/FeaturedPanel';
 import ReviewsPanel from './panels/ReviewsPanel';
+import SecurityPanel from './panels/SecurityPanel';
 
 const TABS = [
   { key: 'sales', label: 'Sales', icon: 'fa-chart-line' },
@@ -18,6 +19,7 @@ const TABS = [
   { key: 'testimonials', label: 'Customer Love', icon: 'fa-quote-left' },
   { key: 'instagram_reels', label: 'Instagram Reels', icon: 'fa-clapperboard' },
   { key: 'reviews', label: 'Reviews', icon: 'fa-star' },
+  { key: 'security', label: 'Security Log', icon: 'fa-shield-halved' },
 ];
 
 export default function AdminDashboard() {
@@ -65,6 +67,7 @@ export default function AdminDashboard() {
       case 'products': return <ProductsPanel />;
       case 'featured': return <FeaturedPanel />;
       case 'reviews': return <ReviewsPanel />;
+      case 'security': return <SecurityPanel />;
       default: return <ContentPanel section={tab} />; // categories / gallery / testimonials
     }
   }
