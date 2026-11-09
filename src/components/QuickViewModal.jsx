@@ -35,15 +35,19 @@ export default function QuickViewModal() {
   useEffect(() => {
     if (!p) return;
     const gallery = JSON.parse(p.gallery || '[]');
-    if (gallery.length < 2) return;
-    const timer = setInterval(() => setActiveImg((i) => (i + 1) % gallery.length), 4500);
+    const totalImages = [p.image_url, ...gallery].filter((url, i, arr) => url && arr.indexOf(url) === i).length;
+    if (totalImages < 2) return;
+    const timer = setInterval(() => setActiveImg((i) => (i + 1) % totalImages), 4500);
     return () => clearInterval(timer);
   }, [p, activeImg === 0]);
 
   if (!p) return null;
 
   const gallery = JSON.parse(p.gallery || '[]');
-  const images = gallery.length ? gallery : [p.image_url];
+  // Main product image always shows first, then the gallery — previously
+  // any gallery images silently replaced the main image instead of adding
+  // to it, so admin-uploaded photos could go "missing" from the carousel.
+  const images = [p.image_url, ...gallery].filter((url, i, arr) => url && arr.indexOf(url) === i);
   const sizes = JSON.parse(p.sizes || '[]');
 
   function handleAddToCart() {

@@ -4,6 +4,7 @@ import CustomSelect from '../../../components/CustomSelect';
 import BottomSheet from '../../../components/BottomSheet';
 import Pagination from '../../../components/Pagination';
 import ImageUpload from '../../../components/ImageUpload';
+import MultiImageUpload from '../../../components/MultiImageUpload';
 import { useToast } from '../../../context/ToastContext';
 
 const PER_PAGE = 8;
@@ -13,11 +14,14 @@ const EMPTY = {
   color: '', color_label: '', color_hex: '#6A3FA0', size: '', sizes: '', rating: 4.8, reviews_count: 0, weight_grams: 150,
 };
 
+let galleryUid = 0;
+
 export default function ProductsPanel() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(null); // null = hidden, object = open (new or editing)
+  const [galleryItems, setGalleryItems] = useState([]);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [page, setPage] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -38,6 +42,8 @@ export default function ProductsPanel() {
       category_id: p.category_id != null ? String(p.category_id) : '',
       sizes: Array.isArray(p.sizes) ? p.sizes.join(', ') : JSON.parse(p.sizes || '[]').join(', '),
     });
+    const gallery = Array.isArray(p.gallery) ? p.gallery : JSON.parse(p.gallery || '[]');
+    setGalleryItems(gallery.map((url) => ({ id: ++galleryUid, url })));
   }
 
   async function saveForm(e) {
@@ -52,8 +58,23 @@ export default function ProductsPanel() {
         imageUrl = data.url;
       }
 
+      const galleryUrls = [];
+      for (const item of galleryItems) {
+        if (item.file) {
+          const fd = new FormData();
+          fd.append('image', item.file);
+          const { data } = await api.post('/admin/upload', fd);
+          galleryUrls.push(data.url);
+        } else {
+          galleryUrls.push(item.url);
+        }
+      }
+
       const { image_file, ...rest } = form;
-      const payload = { ...rest, image_url: imageUrl, sizes: form.sizes.split(',').map((s) => s.trim()).filter(Boolean) };
+      const payload = {
+        ...rest, image_url: imageUrl, gallery: galleryUrls,
+        sizes: form.sizes.split(',').map((s) => s.trim()).filter(Boolean),
+      };
       const wasEdit = !!form.id;
       if (wasEdit) {
         await api.put(`/admin/products/${form.id}`, payload);
@@ -91,11 +112,11 @@ export default function ProductsPanel() {
     <section className="admin-panel active" data-panel="products">
       <div className="admin-panel-head">
         <h2>Products</h2>
-        <button className="btn btn-primary btn-sm" onClick={() => setForm({ ...EMPTY })}>+ Add Product</button>
+        <button className="btn btn-primary btn-sm" onClick={() => { setForm({ ...EMPTY }); setGalleryItems([]); }}>+ Add Product</button>
       </div>
       <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Every product can be fully edited, hidden from the shop, or removed.</p>
 
-      <BottomSheet open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit Product' : 'Add New Product'}>
+      <BottomSheet open={!!form} onClose={() => { setForm(null); setGalleryItems([]); }} title={form?.id ? 'Edit Product' : 'Add New Product'}>
         {form && (
           <form onSubmit={saveForm}>
             <div className="bottom-sheet-scroll admin-inline-form">
@@ -112,6 +133,11 @@ export default function ProductsPanel() {
                 onFileSelect={(file) => setForm({ ...form, image_file: file })}
                 onRemove={() => setForm({ ...form, image_file: null, image_url: '' })}
                 label="product image"
+              />
+              <MultiImageUpload
+                items={galleryItems}
+                onChange={setGalleryItems}
+                label="Gallery Images (shown in Quick View, optional)"
               />
               <input placeholder="Colour key (e.g. purple)" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
               <input placeholder="Colour label (e.g. Royal Purple)" value={form.color_label} onChange={(e) => setForm({ ...form, color_label: e.target.value })} />

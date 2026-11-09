@@ -2640,6 +2640,23 @@ section { position: relative; }
 }
 .image-upload-preview img { width: 100%; height: 100%; object-fit: cover; }
 .image-upload-info { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.multi-image-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.multi-image-item {
+  position: relative; width: 64px; height: 64px; border-radius: var(--radius-sm);
+  overflow: hidden; border: 1px solid var(--line); flex-shrink: 0;
+}
+.multi-image-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.multi-image-remove {
+  position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(43,28,32,0.75); color: #fff; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 0.6rem; padding: 0;
+}
+.multi-image-add {
+  width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--radius-sm);
+  border: 1px dashed var(--line); background: var(--cream-soft); color: var(--ink-faint);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem;
+}
 @media (max-width: 600px) {
   .bottom-sheet-overlay { align-items: flex-end; padding: 0; }
   .bottom-sheet {
