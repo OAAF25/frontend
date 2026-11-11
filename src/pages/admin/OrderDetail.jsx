@@ -24,6 +24,10 @@ export default function OrderDetail() {
   const [shipping, setShipping] = useState(false);
   const [tracking, setTracking] = useState(null); // { loading, data, error }
   const [confirmAction, setConfirmAction] = useState(null); // { type: 'advance' | 'cancel', title, body, confirmLabel }
+  const [returnRequests, setReturnRequests] = useState([]);
+  const [returnOpenId, setReturnOpenId] = useState(null);
+  const [returnNotes, setReturnNotes] = useState('');
+  const [returnSaving, setReturnSaving] = useState(false);
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -31,9 +35,27 @@ export default function OrderDetail() {
   }, [loading, user, navigate]);
 
   function load() {
-    api.get(`/admin/orders/${code}`).then((r) => setOrder(r.data.order));
+    api.get(`/admin/orders/${code}`).then((r) => {
+      setOrder(r.data.order);
+      api.get('/admin/returns', { params: { order_id: r.data.order.id } }).then((r2) => setReturnRequests(r2.data.requests));
+    });
   }
   useEffect(load, [code]);
+
+  async function setReturnStatus(id, status) {
+    setReturnSaving(true);
+    try {
+      const { data } = await api.put(`/admin/returns/${id}`, { status, admin_notes: returnNotes || undefined });
+      if (data.refund_message) showToast(data.refund_message, 'fa-rotate-left');
+      setReturnOpenId(null);
+      setReturnNotes('');
+      load();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not update this request.');
+    } finally {
+      setReturnSaving(false);
+    }
+  }
 
   async function advance() {
     const next = STATUS_FLOW[STATUS_FLOW.indexOf(order.status) + 1];
@@ -195,6 +217,70 @@ export default function OrderDetail() {
               ))}
             </div>
             <div className="drawer-row-total"><span>Total</span><strong>{fmt(order.total_amount)}</strong></div>
+
+            {!!returnRequests.length && (
+              <>
+                <h4 className="lav"><i className="fa-solid fa-rotate-left"></i> Returns & Exchanges</h4>
+                {returnRequests.map((r) => (
+                  <div className="admin-item-row" key={r.id} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
+                      <div className="info">
+                        <strong>{r.type} — {r.product_name}</strong>
+                        <span>{r.reason} — {r.description}</span>
+                      </div>
+                      <StatusBadge status={r.status} />
+                    </div>
+                    {r.type === 'Exchange' && (r.requested_size || r.requested_note) && (
+                      <p style={{ marginTop: 6, fontSize: '0.82rem', color: 'var(--ink-soft)' }}>
+                        Wants: {r.requested_size && <>size <strong>{r.requested_size}</strong></>}
+                        {r.requested_size && r.requested_note && ' · '}
+                        {r.requested_note}
+                      </p>
+                    )}
+                    {!!r.photos?.length && (
+                      <div className="multi-image-grid" style={{ marginTop: 10 }}>
+                        {r.photos.map((url, i) => (
+                          <a href={url} target="_blank" rel="noopener" key={i} className="multi-image-item">
+                            <img src={url} alt="" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    <div style={{ marginTop: 10 }}>
+                      {returnOpenId === r.id ? (
+                        <>
+                          <textarea
+                            rows={2} placeholder="Admin note (optional)" value={returnNotes} onChange={(e) => setReturnNotes(e.target.value)}
+                            style={{ width: '100%', marginBottom: 8 }}
+                          />
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            {r.status === 'Requested' && (
+                              <>
+                                <button className="btn btn-primary btn-sm" disabled={returnSaving} onClick={() => setReturnStatus(r.id, 'Approved')}>Approve Claim</button>
+                                <button className="btn btn-outline btn-sm" disabled={returnSaving} onClick={() => setReturnStatus(r.id, 'Rejected')}>Reject</button>
+                              </>
+                            )}
+                            {r.status === 'Approved' && (
+                              <button className="btn btn-primary btn-sm" disabled={returnSaving} onClick={() => setReturnStatus(r.id, 'Processing')}>Item Picked Up / In Transit</button>
+                            )}
+                            {r.status === 'Processing' && (
+                              <button className="btn btn-primary btn-sm" disabled={returnSaving} onClick={() => setReturnStatus(r.id, 'Completed')}>
+                                {r.type === 'Return' ? 'Confirm Received — Issue Refund' : 'Confirm Received — Complete Exchange'}
+                              </button>
+                            )}
+                            <button className="admin-mini-btn" onClick={() => { setReturnOpenId(null); setReturnNotes(''); }}>Close</button>
+                          </div>
+                        </>
+                      ) : (
+                        <button className="admin-mini-btn" onClick={() => { setReturnOpenId(r.id); setReturnNotes(r.admin_notes || ''); }}>
+                          <i className="fa-solid fa-pen"></i> Manage
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
 
             <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => downloadInvoicePdf(order)}>
               <i className="fa-solid fa-download"></i> Download Invoice

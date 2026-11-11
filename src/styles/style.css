@@ -2389,11 +2389,13 @@ section { position: relative; }
 .order-card .top-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
 .order-card .order-id { font-family: var(--font-serif); font-size: 1.05rem; color: var(--plum-deep); }
 .order-card .order-meta { font-size: 0.78rem; color: var(--ink-faint); }
-.order-card .otp-box {
+.order-card .otp-box, .otp-box {
   margin-top: 18px; background: var(--cream-soft); border-radius: var(--radius-sm);
-  padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-size: 0.86rem;
+  padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.86rem;
 }
-.order-card .otp-box strong { font-size: 1.3rem; letter-spacing: 0.15em; color: var(--rose-dark); }
+.order-card .otp-box strong, .otp-box strong {
+  font-size: 1.3rem; letter-spacing: 0.15em; color: var(--rose-dark); width: 100%; text-align: center;
+}
 .order-card .item-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 0.86rem; color: var(--ink-soft); }
 .order-card .item-row img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
 
@@ -2407,6 +2409,11 @@ section { position: relative; }
 .status-badge.s-outfordelivery { background: var(--gold-light); color: #6E4E17; }
 .status-badge.s-delivered { background: #DCEADF; color: var(--mint-ink); }
 .status-badge.s-cancelled { background: #F3D7D7; color: #8a3030; }
+.status-badge.s-requested { background: #E9E2D8; color: #6E5A3A; }
+.status-badge.s-approved { background: #DCEADF; color: var(--mint-ink); }
+.status-badge.s-rejected { background: #F3D7D7; color: #8a3030; }
+.status-badge.s-processing { background: #DCE4F0; color: var(--sky-ink); }
+.status-badge.s-completed { background: #DCEADF; color: var(--mint-ink); }
 
 /* ---------- Admin dashboard : persistent full-page grid, sidebar left / content right, at every width ---------- */
 .admin-shell {
@@ -2737,7 +2744,8 @@ section { position: relative; }
 .order-detail-card .admin-drawer-body { padding: 26px 28px 30px; }
 .order-detail-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .order-detail-actions input {
-  width: 110px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 0.86rem;
+  width: 150px; padding: 13px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  font-size: 1rem; letter-spacing: 2px; text-align: center;
 }
 .order-detail-actions .btn { flex: 1 1 140px; }
 

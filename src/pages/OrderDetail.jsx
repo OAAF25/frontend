@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
 import OrderStepper from '../components/OrderStepper';
 import BottomSheet from '../components/BottomSheet';
+import ReturnRequestForm from '../components/ReturnRequestForm';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api from '../api/client';
@@ -19,17 +20,30 @@ export default function OrderDetail() {
   const [error, setError] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [returnRequests, setReturnRequests] = useState([]);
+  const [returnItem, setReturnItem] = useState(null); // the order_item currently being requested on
   const { showToast } = useToast();
 
   function load() {
     api.get(`/orders/${code}`)
       .then((r) => setOrder(r.data.order))
       .catch(() => setError(true));
+    api.get(`/orders/${code}/returns`).then((r) => setReturnRequests(r.data.requests)).catch(() => {});
   }
   useEffect(() => {
     if (!user) return;
     load();
   }, [user, code]);
+
+  function returnRequestFor(itemId) {
+    return returnRequests.find((r) => r.order_item_id === itemId);
+  }
+
+  function handleReturnDone() {
+    setReturnItem(null);
+    load();
+    showToast('Request submitted — we\'ll review it shortly.', 'fa-circle-check');
+  }
 
   async function cancelOrder() {
     setCancelling(true);
@@ -102,13 +116,27 @@ export default function OrderDetail() {
 
               <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Items</h4>
               <div className="drawer-items">
-                {order.items.map((it) => (
-                  <div className="drawer-item-row" key={it.id}>
-                    <span className="drawer-item-ico"><i className="fa-solid fa-bag-shopping"></i></span>
-                    <span className="name">{it.product_name} ×{it.qty}</span>
-                    <span className="amt">{fmt(it.line_total)}</span>
-                  </div>
-                ))}
+                {order.items.map((it) => {
+                  const req = returnRequestFor(it.id);
+                  return (
+                    <div className="drawer-item-row" key={it.id} style={{ flexWrap: 'wrap' }}>
+                      <span className="drawer-item-ico"><i className="fa-solid fa-bag-shopping"></i></span>
+                      <span className="name">{it.product_name} ×{it.qty}</span>
+                      <span className="amt">{fmt(it.line_total)}</span>
+                      {order.status === 'Delivered' && (
+                        req ? (
+                          <span style={{ width: '100%', marginTop: 6 }}>
+                            <StatusBadge status={req.status} /> <span style={{ fontSize: '0.78rem', color: 'var(--ink-faint)' }}>{req.type} request</span>
+                          </span>
+                        ) : (
+                          <button type="button" className="admin-mini-btn" style={{ width: '100%', marginTop: 6 }} onClick={() => setReturnItem(it)}>
+                            <i className="fa-solid fa-rotate-left"></i> Return / Exchange
+                          </button>
+                        )
+                      )}
+                    </div>
+                  );
+                })}
               </div>
               <div className="drawer-row-total"><span>Total</span><strong>{fmt(order.total_amount)}</strong></div>
 
@@ -149,6 +177,17 @@ export default function OrderDetail() {
             </button>
           </div>
         </div>
+      </BottomSheet>
+
+      <BottomSheet open={!!returnItem} onClose={() => setReturnItem(null)} title="Return / Exchange">
+        {returnItem && (
+          <ReturnRequestForm
+            item={returnItem}
+            orderCode={order.order_code}
+            onDone={handleReturnDone}
+            onCancel={() => setReturnItem(null)}
+          />
+        )}
       </BottomSheet>
     </Layout>
   );

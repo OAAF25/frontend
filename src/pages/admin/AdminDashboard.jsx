@@ -8,10 +8,12 @@ import ContentPanel from './panels/ContentPanel';
 import FeaturedPanel from './panels/FeaturedPanel';
 import ReviewsPanel from './panels/ReviewsPanel';
 import SecurityPanel from './panels/SecurityPanel';
+import ReturnsPanel from './panels/ReturnsPanel';
 
 const TABS = [
   { key: 'sales', label: 'Sales', icon: 'fa-chart-line' },
   { key: 'orders', label: 'Orders', icon: 'fa-box' },
+  { key: 'returns', label: 'Returns & Exchanges', icon: 'fa-rotate-left' },
   { key: 'products', label: 'Products', icon: 'fa-bag-shopping' },
   { key: 'categories', label: 'Shop by Category', icon: 'fa-grip' },
   { key: 'featured', label: 'Loved by You', icon: 'fa-heart' },
@@ -64,6 +66,7 @@ export default function AdminDashboard() {
     switch (tab) {
       case 'sales': return <SalesPanel statRowRef={statRowRef} />;
       case 'orders': return <OrdersPanel />;
+      case 'returns': return <ReturnsPanel />;
       case 'products': return <ProductsPanel />;
       case 'featured': return <FeaturedPanel />;
       case 'reviews': return <ReviewsPanel />;
