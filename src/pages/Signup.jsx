@@ -1,25 +1,66 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Signup() {
-  const { signup } = useAuth();
+  const { signup, verifyEmail, resendOtp } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
+  const location = useLocation();
+  const incomingEmail = location.state?.verifyEmail || '';
+  const [form, setForm] = useState({ name: '', email: incomingEmail, phone: '', password: '' });
   const [error, setError] = useState('');
+  const [awaitingOtp, setAwaitingOtp] = useState(!!incomingEmail);
+  const [otp, setOtp] = useState('');
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!/^[6-9][0-9]{9}$/.test(form.phone)) {
+      setError('Please enter a valid 10-digit phone number.');
+      return;
+    }
     try {
       await signup(form);
-      showToast('Account created! Please log in.', 'fa-circle-check');
-      navigate('/login');
+      setAwaitingOtp(true);
     } catch (err) {
       setError(err.response?.data?.error || 'Signup failed.');
+    }
+  }
+
+  async function onVerify(e) {
+    e.preventDefault();
+    setError('');
+    setVerifying(true);
+    try {
+      await verifyEmail(form.email, otp);
+      showToast('Email verified — welcome to ONE ABOVE ALL!', 'fa-circle-check');
+      navigate('/');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not verify your email.');
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  async function onResend() {
+    setResending(true);
+    setError('');
+    try {
+      await resendOtp(form.email);
+      showToast('A new code has been sent to your email.', 'fa-envelope');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not resend the code.');
+    } finally {
+      setResending(false);
     }
   }
 
@@ -31,34 +72,67 @@ export default function Signup() {
             <Link to="/">Home</Link><span>/</span><span>Sign Up</span>
           </div>
           <div className="reveal in" style={{ maxWidth: 460, margin: '0 auto', textAlign: 'center' }}>
-            <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><i className="fa-solid fa-gift"></i> Join OAA</span>
-            <h1 className="nowrap-heading" style={{ marginTop: 18, fontSize: 'clamp(2rem,4vw,2.7rem)' }}>Create Your Account</h1>
-            <p style={{ margin: '12px 0 28px', color: 'var(--ink-soft)' }}>Order pouches, save your details and track every delivery.</p>
+            {!awaitingOtp ? (
+              <>
+                <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><i className="fa-solid fa-gift"></i> Join OAA</span>
+                <h1 className="nowrap-heading" style={{ marginTop: 18, fontSize: 'clamp(2rem,4vw,2.7rem)' }}>Create Your Account</h1>
+                <p style={{ margin: '12px 0 28px', color: 'var(--ink-soft)' }}>Order pouches, save your details and track every delivery.</p>
 
-            <div className="form-card" style={{ padding: 32, textAlign: 'left' }}>
-              {error && <div className="auth-error show">{error}</div>}
-              <form onSubmit={onSubmit}>
-                <div className="form-field">
-                  <label>Full Name</label>
-                  <input type="text" placeholder="Your name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <div className="form-card" style={{ padding: 32, textAlign: 'left' }}>
+                  {error && <div className="auth-error show">{error}</div>}
+                  <form onSubmit={onSubmit}>
+                    <div className="form-field">
+                      <label>Full Name</label>
+                      <input type="text" placeholder="Your name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                    </div>
+                    <div className="form-field">
+                      <label>Email</label>
+                      <input type="email" placeholder="you@email.com" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                    </div>
+                    <div className="form-field">
+                      <label>Phone</label>
+                      <input
+                        type="tel" placeholder="9876543210" required inputMode="numeric" maxLength={10}
+                        value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Password</label>
+                      <input type="password" placeholder="At least 8 characters" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-block">Create Account</button>
+                  </form>
                 </div>
-                <div className="form-field">
-                  <label>Email</label>
-                  <input type="email" placeholder="you@email.com" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-                </div>
-                <div className="form-field">
-                  <label>Phone</label>
-                  <input type="tel" placeholder="98765 43210" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-                </div>
-                <div className="form-field">
-                  <label>Password</label>
-                  <input type="password" placeholder="At least 4 characters" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-                </div>
-                <button type="submit" className="btn btn-primary btn-block">Create Account</button>
-              </form>
-            </div>
 
-            <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+                <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+              </>
+            ) : (
+              <>
+                <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><i className="fa-solid fa-envelope"></i> Check your inbox</span>
+                <h1 className="nowrap-heading" style={{ marginTop: 18, fontSize: 'clamp(2rem,4vw,2.7rem)' }}>Verify Your Email</h1>
+                <p style={{ margin: '12px 0 28px', color: 'var(--ink-soft)' }}>We sent a 6-digit code to <strong>{form.email}</strong>. Enter it below to finish creating your account.</p>
+
+                <div className="form-card" style={{ padding: 32, textAlign: 'left' }}>
+                  {error && <div className="auth-error show">{error}</div>}
+                  <form onSubmit={onVerify}>
+                    <div className="form-field">
+                      <label>Verification Code</label>
+                      <input
+                        type="text" inputMode="numeric" maxLength={6} placeholder="123456" required
+                        value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                        style={{ fontSize: '1.3rem', letterSpacing: '0.3em', textAlign: 'center' }}
+                      />
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-block" disabled={verifying}>
+                      {verifying ? 'Verifying…' : 'Verify & Continue'}
+                    </button>
+                  </form>
+                  <button type="button" className="admin-mini-btn" style={{ marginTop: 14 }} disabled={resending} onClick={onResend}>
+                    {resending ? 'Sending…' : "Didn't get a code? Resend"}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>

@@ -4,20 +4,36 @@ import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, resendOtp } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
+    setNeedsVerification(false);
     try {
       const { user } = await login(email, password);
       navigate(user.role === 'admin' ? '/admin' : '/orders');
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed.');
+      setNeedsVerification(err.response?.status === 403);
+    }
+  }
+
+  async function onResendAndVerify() {
+    setResending(true);
+    try {
+      await resendOtp(email);
+      navigate('/signup', { state: { verifyEmail: email } });
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not resend the code.');
+    } finally {
+      setResending(false);
     }
   }
 
@@ -46,6 +62,11 @@ export default function Login() {
                 </div>
                 <button type="submit" className="btn btn-primary btn-block">Log In</button>
               </form>
+              {needsVerification && (
+                <button type="button" className="admin-mini-btn" style={{ marginTop: 14 }} disabled={resending} onClick={onResendAndVerify}>
+                  {resending ? 'Sending…' : 'Resend verification code'}
+                </button>
+              )}
             </div>
 
             <div className="auth-demo-box" style={{ marginTop: 20, textAlign: 'left' }}>

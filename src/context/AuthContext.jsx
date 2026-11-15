@@ -24,13 +24,24 @@ export function AuthProvider({ children }) {
     return res.data;
   }
 
+  async function verifyEmail(email, otp) {
+    const res = await api.post('/auth/verify-email', { email, otp });
+    setUser(res.data.user);
+    return res.data;
+  }
+
+  async function resendOtp(email) {
+    const res = await api.post('/auth/resend-otp', { email });
+    return res.data;
+  }
+
   async function logout() {
     await api.post('/auth/logout');
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, verifyEmail, resendOtp, logout }}>
       {children}
     </AuthContext.Provider>
   );

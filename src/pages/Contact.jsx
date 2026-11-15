@@ -3,6 +3,7 @@ import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import CustomSelect from '../components/CustomSelect';
+import api from '../api/client';
 
 const FAQS = [
   ['How long does shipping take?', 'Orders are usually shipped within 1–3 business days of confirmation and typically arrive within 3–6 business days anywhere in India.'],
@@ -17,14 +18,23 @@ export default function Contact() {
   const [openFaq, setOpenFaq] = useState(0);
   const [form, setForm] = useState({ name: '', email: '', subject: 'General Enquiry', message: '' });
   const [showMsg, setShowMsg] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
-    // No backend inbox endpoint yet — mirrors the demo's own non-functional
-    // "message sent" confirmation until one is wired up.
-    setShowMsg(true);
-    setTimeout(() => setShowMsg(false), 6000);
-    setForm({ name: '', email: '', subject: 'General Enquiry', message: '' });
+    setError('');
+    setSending(true);
+    try {
+      await api.post('/contact', form);
+      setShowMsg(true);
+      setTimeout(() => setShowMsg(false), 6000);
+      setForm({ name: '', email: '', subject: 'General Enquiry', message: '' });
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not send your message. Please try again.');
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -87,7 +97,8 @@ export default function Contact() {
                 <label>Message *</label>
                 <textarea placeholder="How can we help?" required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })}></textarea>
               </div>
-              <button type="submit" className="btn btn-primary btn-block">Send Message</button>
+              <button type="submit" className="btn btn-primary btn-block" disabled={sending}>{sending ? 'Sending…' : 'Send Message'}</button>
+              {error && <p style={{ color: 'var(--rose-dark)', fontSize: '0.84rem', marginTop: 10 }}>{error}</p>}
               <div className={`form-msg${showMsg ? ' show' : ''}`}><i className="fa-solid fa-circle-check"></i> Thank you! Your message has been sent.</div>
             </form>
           </div>
