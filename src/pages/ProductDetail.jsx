@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import api from '../api/client';
 import Layout from '../components/Layout';
 import { useCart } from '../context/CartContext';
@@ -59,6 +59,10 @@ export default function ProductDetail() {
             <span className="product-price">₹{Number(product.price).toLocaleString('en-IN')}</span>
           </div>
           {product.bulk_price && <p className="product-bulk">from ₹{Number(product.bulk_price).toLocaleString('en-IN')} in bulk</p>}
+          <div className="policy-note">
+            <i className="fa-solid fa-rotate-left"></i>
+            <span>7-day return &amp; exchange on damaged, defective or incorrect items. <Link to="/return-policy">See full policy</Link></span>
+          </div>
           <div className="modal-qty">
             <div className="qty-stepper">
               <button onClick={() => setQty((q) => Math.max(1, q - 1))}><i className="fa-solid fa-minus"></i></button>

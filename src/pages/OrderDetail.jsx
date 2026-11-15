@@ -35,8 +35,14 @@ export default function OrderDetail() {
     load();
   }, [user, code]);
 
+  // The latest request on this item, for showing its badge/history.
   function returnRequestFor(itemId) {
     return returnRequests.find((r) => r.order_item_id === itemId);
+  }
+  // Only a non-Rejected request actually blocks a new one — matches the
+  // backend's own rule, so "Rejected" lets the customer try again.
+  function blockingReturnRequestFor(itemId) {
+    return returnRequests.find((r) => r.order_item_id === itemId && r.status !== 'Rejected');
   }
 
   function handleReturnDone() {
@@ -89,6 +95,15 @@ export default function OrderDetail() {
               <h4 className="sky"><i className="fa-solid fa-route"></i> Order Status</h4>
               <OrderStepper status={order.status} />
 
+              {order.status === 'Delivered' && order.delivered_at && (
+                <p style={{ marginTop: 10, fontSize: '0.84rem', color: 'var(--ink-soft)' }}>
+                  <i className="fa-solid fa-calendar-check"></i> Delivered on {new Date(order.delivered_at).toLocaleString('en-IN')}
+                  {order.return_window_open
+                    ? <> — return/exchange window open until {new Date(new Date(order.delivered_at).getTime() + 7 * 86400000).toLocaleDateString('en-IN')}</>
+                    : <> — return/exchange window has closed</>}
+                </p>
+              )}
+
               {order.status === 'Out for Delivery' && order.delivery_otp && (
                 <div className="otp-box" style={{ marginTop: 16 }}>
                   <i className="fa-solid fa-key"></i> <span>Share this OTP with the delivery person:</span> <strong>{order.delivery_otp}</strong>
@@ -118,20 +133,26 @@ export default function OrderDetail() {
               <div className="drawer-items">
                 {order.items.map((it) => {
                   const req = returnRequestFor(it.id);
+                  const blocking = blockingReturnRequestFor(it.id);
                   return (
                     <div className="drawer-item-row" key={it.id} style={{ flexWrap: 'wrap' }}>
                       <span className="drawer-item-ico"><i className="fa-solid fa-bag-shopping"></i></span>
                       <span className="name">{it.product_name} ×{it.qty}</span>
                       <span className="amt">{fmt(it.line_total)}</span>
-                      {order.status === 'Delivered' && (
-                        req ? (
-                          <span style={{ width: '100%', marginTop: 6 }}>
-                            <StatusBadge status={req.status} /> <span style={{ fontSize: '0.78rem', color: 'var(--ink-faint)' }}>{req.type} request</span>
-                          </span>
-                        ) : (
+                      {order.status === 'Delivered' && req && (
+                        <span style={{ width: '100%', marginTop: 6 }}>
+                          <StatusBadge status={req.status} /> <span style={{ fontSize: '0.78rem', color: 'var(--ink-faint)' }}>{req.type} request</span>
+                        </span>
+                      )}
+                      {order.status === 'Delivered' && !blocking && (
+                        order.return_window_open ? (
                           <button type="button" className="admin-mini-btn" style={{ width: '100%', marginTop: 6 }} onClick={() => setReturnItem(it)}>
-                            <i className="fa-solid fa-rotate-left"></i> Return / Exchange
+                            <i className="fa-solid fa-rotate-left"></i> {req ? 'Request Again' : 'Return / Exchange'}
                           </button>
+                        ) : (
+                          <span style={{ width: '100%', marginTop: 6, fontSize: '0.78rem', color: 'var(--ink-faint)' }}>
+                            Return/exchange window (7 days from delivery) has closed.
+                          </span>
                         )
                       )}
                     </div>

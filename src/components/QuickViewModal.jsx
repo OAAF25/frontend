@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuickView } from '../context/QuickViewContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
@@ -95,6 +96,10 @@ export default function QuickViewModal() {
               <span className="product-price">₹{Number(p.price).toLocaleString('en-IN')} / pc</span>
             </div>
             {p.bulk_price && <p className="product-bulk">Bulk from ₹{Number(p.bulk_price).toLocaleString('en-IN')} / pc (50+ pcs)</p>}
+            <div className="policy-note">
+              <i className="fa-solid fa-rotate-left"></i>
+              <span>7-day return &amp; exchange on damaged, defective or incorrect items. <Link to="/return-policy" onClick={close}>See full policy</Link></span>
+            </div>
           </div>
           <div className="modal-footer">
             <div className="qty-stepper">

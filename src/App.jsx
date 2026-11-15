@@ -6,6 +6,7 @@ import Customize from './pages/Customize';
 import About from './pages/About';
 import Reviews from './pages/Reviews';
 import Contact from './pages/Contact';
+import ReturnPolicy from './pages/ReturnPolicy';
 import Cart from './pages/Cart';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -24,6 +25,7 @@ export default function App() {
       <Route path="/about" element={<About />} />
       <Route path="/reviews" element={<Reviews />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/return-policy" element={<ReturnPolicy />} />
       <Route path="/cart" element={<Cart />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />

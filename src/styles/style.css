@@ -1148,6 +1148,12 @@ section { position: relative; }
 .product-price { font-weight: 700; color: var(--plum-deep); font-size: 1.05rem; }
 .product-price-old { text-decoration: line-through; color: var(--ink-faint); font-size: 0.85rem; }
 .product-bulk { font-size: 0.74rem; color: var(--success); font-weight: 500; }
+.policy-note {
+  margin-top: 14px; padding: 12px 14px; background: var(--cream-soft); border-radius: var(--radius-sm);
+  font-size: 0.78rem; color: var(--ink-soft); display: flex; gap: 10px; align-items: flex-start;
+}
+.policy-note i { color: var(--rose-dark); margin-top: 2px; flex-shrink: 0; }
+.policy-note a { color: var(--rose-dark); font-weight: 600; text-decoration: underline; }
 .product-colors { display: flex; gap: 6px; margin-top: 6px; }
 .product-colors span { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
 .size-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }

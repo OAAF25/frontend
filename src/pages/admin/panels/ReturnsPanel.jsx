@@ -3,6 +3,7 @@ import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
 import Pagination from '../../../components/Pagination';
 import CustomSelect from '../../../components/CustomSelect';
+import BottomSheet from '../../../components/BottomSheet';
 
 const STATUSES = ['', 'Requested', 'Approved', 'Rejected', 'Processing', 'Completed'];
 
@@ -14,25 +15,32 @@ export default function ReturnsPanel() {
   const [requests, setRequests] = useState([]);
   const [filter, setFilter] = useState('');
   const [page, setPage] = useState(1);
-  const [openId, setOpenId] = useState(null);
+  const [active, setActive] = useState(null); // the request open in the drawer
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
   function load() {
-    api.get('/admin/returns', { params: filter ? { status: filter } : {} }).then((r) => setRequests(r.data.requests));
+    api.get('/admin/returns', { params: filter ? { status: filter } : {} }).then((r) => {
+      setRequests(r.data.requests);
+      setActive((prev) => prev && r.data.requests.find((x) => x.id === prev.id));
+    });
   }
   useEffect(() => { load(); setPage(1); }, [filter]);
 
   const totalPages = Math.max(1, Math.ceil(requests.length / PER_PAGE));
   const paged = requests.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
+  function openRow(r) {
+    setActive(r);
+    setNotes(r.admin_notes || '');
+  }
+
   async function setStatus(id, status) {
     setSaving(true);
     try {
       const { data } = await api.put(`/admin/returns/${id}`, { status, admin_notes: notes || undefined });
       if (data.refund_message) alert(data.refund_message);
-      setOpenId(null);
-      setNotes('');
+      if (data.pickup_message) alert(data.pickup_message);
       load();
     } catch (err) {
       alert(err.response?.data?.error || 'Could not update this request.');
@@ -62,77 +70,126 @@ export default function ReturnsPanel() {
         />
       </div>
 
-      {paged.map((r) => (
-        <div className="admin-item-row" key={r.id} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
-            <img src={r.product_image} alt="" style={{ width: 44, height: 44, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
-            <div className="info">
-              <strong>{r.product_name} ×{r.qty}</strong>
-              <span>{r.order_code} · {r.customer_name} ({r.customer_email})</span>
+      <div className="sales-row-list">
+        {paged.map((r) => (
+          <div className="sales-row" key={r.id} onClick={() => openRow(r)}>
+            <img className="sms-thumb" src={r.product_image || '/images/placeholder.jpeg'} alt="" />
+            <div className="sms-info">
+              <span className="sms-id">{r.product_name} ×{r.qty}</span>
+              <span className="sms-meta">{r.type} · {r.order_code} · {r.customer_name}</span>
             </div>
             <StatusBadge status={r.status} />
+            <i className="fa-solid fa-chevron-right sms-chevron"></i>
           </div>
-
-          <div style={{ marginTop: 10, fontSize: '0.86rem', color: 'var(--ink-soft)' }}>
-            <strong>{r.type}</strong> · {r.reason} — {r.description}
-            {r.type === 'Exchange' && (r.requested_size || r.requested_note) && (
-              <p style={{ marginTop: 4 }}>
-                Wants: {r.requested_size && <>size <strong>{r.requested_size}</strong></>}
-                {r.requested_size && r.requested_note && ' · '}
-                {r.requested_note && <>{r.requested_note}</>}
-              </p>
-            )}
-            {r.payment_method === 'Razorpay' && r.type === 'Return' && (
-              <p style={{ marginTop: 4 }}>Refund amount: {fmt(r.unit_price * r.qty)} · status: {r.refund_status}</p>
-            )}
-            {r.admin_notes && <p style={{ marginTop: 4, fontStyle: 'italic' }}>Note: {r.admin_notes}</p>}
-          </div>
-
-          {!!r.photos?.length && (
-            <div className="multi-image-grid" style={{ marginTop: 10 }}>
-              {r.photos.map((url, i) => (
-                <a href={url} target="_blank" rel="noopener" key={i} className="multi-image-item">
-                  <img src={url} alt="" />
-                </a>
-              ))}
-            </div>
-          )}
-
-          <div style={{ marginTop: 12 }}>
-            {openId === r.id ? (
-              <>
-                <textarea
-                  rows={2} placeholder="Admin note (optional)" value={notes} onChange={(e) => setNotes(e.target.value)}
-                  style={{ width: '100%', marginBottom: 8 }}
-                />
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {r.status === 'Requested' && (
-                    <>
-                      <button className="btn btn-primary btn-sm" disabled={saving} onClick={() => setStatus(r.id, 'Approved')}>Approve Claim</button>
-                      <button className="btn btn-outline btn-sm" disabled={saving} onClick={() => setStatus(r.id, 'Rejected')}>Reject</button>
-                    </>
-                  )}
-                  {r.status === 'Approved' && (
-                    <button className="btn btn-primary btn-sm" disabled={saving} onClick={() => setStatus(r.id, 'Processing')}>Item Picked Up / In Transit</button>
-                  )}
-                  {r.status === 'Processing' && (
-                    <button className="btn btn-primary btn-sm" disabled={saving} onClick={() => setStatus(r.id, 'Completed')}>
-                      {r.type === 'Return' ? 'Confirm Received — Issue Refund' : 'Confirm Received — Complete Exchange'}
-                    </button>
-                  )}
-                  <button className="admin-mini-btn" onClick={() => { setOpenId(null); setNotes(''); }}>Close</button>
-                </div>
-              </>
-            ) : (
-              <button className="admin-mini-btn" onClick={() => { setOpenId(r.id); setNotes(r.admin_notes || ''); }}>
-                <i className="fa-solid fa-pen"></i> Manage
-              </button>
-            )}
-          </div>
-        </div>
-      ))}
-      {!requests.length && <p style={{ color: 'var(--ink-faint)' }}>No return/exchange requests{filter ? ` with status "${filter}"` : ''}.</p>}
+        ))}
+        {!requests.length && (
+          <p style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: 30 }}>
+            No return/exchange requests{filter ? ` with status "${filter}"` : ''}.
+          </p>
+        )}
+      </div>
       <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+
+      <BottomSheet open={!!active} onClose={() => setActive(null)} title={active ? `${active.type} Request` : ''}>
+        {active && (
+          <>
+            <div className="bottom-sheet-scroll admin-drawer-body">
+              <div className="drawer-row-top"><strong>{active.order_code}</strong><StatusBadge status={active.status} /></div>
+
+              <h4 className="sky"><i className="fa-solid fa-user"></i> Customer</h4>
+              <div className="field-list">
+                <div className="field-row"><span className="field-label">Name:</span> {active.customer_name}</div>
+                <div className="field-row"><span className="field-label">Email:</span> {active.customer_email}</div>
+              </div>
+
+              <h4 className="lav"><i className="fa-solid fa-location-dot"></i> Pickup Address</h4>
+              <div className="field-list">
+                <div className="field-row"><span className="field-label">Name:</span> {active.address_name}</div>
+                <div className="field-row"><span className="field-label">Address:</span> {active.address_line}</div>
+                <div className="field-row"><span className="field-label">City:</span> {active.address_city} - {active.address_pin}</div>
+                <div className="field-row"><span className="field-label">Phone:</span> {active.address_phone}</div>
+              </div>
+
+              <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Item</h4>
+              <div className="field-list">
+                <div className="field-row"><span className="field-label">Product:</span> {active.product_name} ×{active.qty}</div>
+                <div className="field-row"><span className="field-label">Reason:</span> {active.reason}</div>
+                <div className="field-row"><span className="field-label">Description:</span> {active.description}</div>
+                {active.delivered_at && (
+                  <div className="field-row"><span className="field-label">Delivered:</span> {new Date(active.delivered_at).toLocaleString('en-IN')}</div>
+                )}
+                <div className="field-row"><span className="field-label">Requested:</span> {new Date(active.created_at).toLocaleString('en-IN')}</div>
+                {active.type === 'Exchange' && (active.requested_size || active.requested_note) && (
+                  <div className="field-row">
+                    <span className="field-label">Wants:</span>
+                    {active.requested_size && <>size <strong>{active.requested_size}</strong></>}
+                    {active.requested_size && active.requested_note && ' · '}
+                    {active.requested_note}
+                  </div>
+                )}
+              </div>
+
+              {active.payment_method === 'Razorpay' && active.type === 'Return' && (
+                <>
+                  <h4 className="mint"><i className="fa-solid fa-credit-card"></i> Refund</h4>
+                  <div className="field-list">
+                    <div className="field-row"><span className="field-label">Amount:</span> {fmt(active.unit_price * active.qty)}</div>
+                    <div className="field-row"><span className="field-label">Status:</span> {active.refund_status}</div>
+                  </div>
+                </>
+              )}
+
+              {active.reverse_awb && (
+                <>
+                  <h4 className="lav"><i className="fa-solid fa-truck-fast"></i> Reverse Pickup</h4>
+                  <div className="field-list">
+                    <div className="field-row"><span className="field-label">AWB:</span> {active.reverse_awb}</div>
+                  </div>
+                </>
+              )}
+
+              {!!active.photos?.length && (
+                <>
+                  <h4 className="sky"><i className="fa-solid fa-images"></i> Photos</h4>
+                  <div className="multi-image-grid">
+                    {active.photos.map((url, i) => (
+                      <a href={url} target="_blank" rel="noopener" key={i} className="multi-image-item">
+                        <img src={url} alt="" />
+                      </a>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              <h4 className="sky"><i className="fa-solid fa-note-sticky"></i> Admin Note</h4>
+              <textarea
+                rows={2} placeholder="Add a note (optional)" value={notes} onChange={(e) => setNotes(e.target.value)}
+                style={{ width: '100%' }}
+              />
+            </div>
+
+            <div className="bottom-sheet-footer" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {active.status === 'Requested' && (
+                <>
+                  <button className="btn btn-primary" style={{ width: 'auto', flex: 1 }} disabled={saving} onClick={() => setStatus(active.id, 'Approved')}>Approve Claim</button>
+                  <button className="btn btn-outline" style={{ width: 'auto', flex: 1 }} disabled={saving} onClick={() => setStatus(active.id, 'Rejected')}>Reject</button>
+                </>
+              )}
+              {active.status === 'Approved' && (
+                <button className="btn btn-primary" style={{ width: 'auto', flex: 1 }} disabled={saving} onClick={() => setStatus(active.id, 'Processing')}>Item Picked Up / In Transit</button>
+              )}
+              {active.status === 'Processing' && (
+                <button className="btn btn-primary" style={{ width: 'auto', flex: 1 }} disabled={saving} onClick={() => setStatus(active.id, 'Completed')}>
+                  {active.type === 'Return' ? 'Confirm Received — Issue Refund' : 'Confirm Received — Complete Exchange'}
+                </button>
+              )}
+              {['Rejected', 'Completed'].includes(active.status) && (
+                <p style={{ fontSize: '0.84rem', color: 'var(--ink-faint)', width: '100%', textAlign: 'center' }}>This request is closed.</p>
+              )}
+            </div>
+          </>
+        )}
+      </BottomSheet>
     </section>
   );
 }

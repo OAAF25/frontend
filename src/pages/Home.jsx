@@ -264,6 +264,18 @@ export default function Home() {
         </div>
       </section>
 
+      {/* RETURN & EXCHANGE POLICY */}
+      <section className="section-pad-sm bg-cream-soft">
+        <div className="container">
+          <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto', maxWidth: 560 }}>
+            <span className="eyebrow-badge mint"><i className="fa-solid fa-rotate-left"></i> Return &amp; exchange</span>
+            <h2 className="nowrap-heading">7-Day Return &amp; Exchange</h2>
+            <p>Damaged, defective or incorrect items can be returned or exchanged within 7 days of delivery.</p>
+            <Link to="/return-policy" className="btn btn-outline" style={{ marginTop: 18 }}>Read Full Policy <i className="fa-solid fa-arrow-right"></i></Link>
+          </div>
+        </div>
+      </section>
+
       {/* MEET THE MAKER */}
       <section className="section-pad bg-cream-soft maker-section">
         <div className="container maker-grid">
