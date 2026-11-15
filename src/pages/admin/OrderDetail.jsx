@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/StatusBadge';
 import BottomSheet from '../../components/BottomSheet';
 import { downloadInvoicePdf } from '../../utils/invoicePdf';
+import useSEO from '../../hooks/useSEO';
 
 const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
@@ -14,6 +15,7 @@ const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const DELHIVERY_ENABLED = false;
 
 export default function OrderDetail() {
+  useSEO({ title: 'Admin — Order Details', noindex: true });
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { code } = useParams();

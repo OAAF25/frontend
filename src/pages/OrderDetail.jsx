@@ -9,11 +9,13 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api from '../api/client';
 import { downloadInvoicePdf } from '../utils/invoicePdf';
+import useSEO from '../hooks/useSEO';
 
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const CANCELLABLE_STATUSES = ['Placed'];
 
 export default function OrderDetail() {
+  useSEO({ title: 'Order Details', noindex: true });
   const { user } = useAuth();
   const { code } = useParams();
   const [order, setOrder] = useState(null);

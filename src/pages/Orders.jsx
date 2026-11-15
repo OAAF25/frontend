@@ -6,11 +6,13 @@ import StatusBadge from '../components/StatusBadge';
 import Pagination from '../components/Pagination';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import useSEO from '../hooks/useSEO';
 
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const PER_PAGE = 8;
 
 export default function Orders() {
+  useSEO({ title: 'My Orders', noindex: true, path: '/orders' });
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);

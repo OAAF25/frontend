@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import AnimatedCounter from '../components/AnimatedCounter';
+import useSEO from '../hooks/useSEO';
 
 const TIMELINE = [
   ['The Beginning', 'An idea, and a needle & thread', 'OAA began as a small idea — creating useful, stylish everyday products that people would actually want to carry and gift.'],
@@ -26,6 +27,11 @@ const COUNTERS = [
 ];
 
 export default function About() {
+  useSEO({
+    title: 'About Us',
+    description: 'ONE ABOVE ALL is a woman-run, handmade pouch brand — learn our story, from a small idea to a growing lifestyle brand trusted by thousands of customers.',
+    path: '/about',
+  });
   return (
     <Layout>
       <PageHeader crumb="About" eyebrow="Nothing to everything" title="The Story Behind One Above All">

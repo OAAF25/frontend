@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useSEO from '../../hooks/useSEO';
 import SalesPanel from './panels/SalesPanel';
 import OrdersPanel from './panels/OrdersPanel';
 import ProductsPanel from './panels/ProductsPanel';
@@ -25,6 +26,7 @@ const TABS = [
 ];
 
 export default function AdminDashboard() {
+  useSEO({ title: 'Admin Dashboard', noindex: true });
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

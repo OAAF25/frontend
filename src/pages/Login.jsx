@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
+import useSEO from '../hooks/useSEO';
 
 export default function Login() {
+  useSEO({ title: 'Log In', noindex: true, path: '/login' });
   const { login, resendOtp, user } = useAuth();
   const navigate = useNavigate();
 

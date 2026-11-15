@@ -1,7 +1,13 @@
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
+import useSEO from '../hooks/useSEO';
 
 export default function ReturnPolicy() {
+  useSEO({
+    title: 'Return & Exchange Policy',
+    description: 'Our 7-day return and exchange policy for damaged, defective or incorrect products — how it works and how refunds are processed.',
+    path: '/return-policy',
+  });
   return (
     <Layout>
       <PageHeader crumb="Return & Exchange Policy" eyebrow="We've got you covered" title="Our Return & Exchange Policy">

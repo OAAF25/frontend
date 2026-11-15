@@ -3,6 +3,7 @@ import Layout from '../components/Layout';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import CustomSelect from '../components/CustomSelect';
+import useSEO from '../hooks/useSEO';
 
 const PLATFORMS = [
   ['platform-meesho', 'fa-solid fa-bag-shopping', 'Meesho', 'Find our pouches on Meesho'],
@@ -32,6 +33,11 @@ function Stars({ rating }) {
 }
 
 export default function Reviews() {
+  useSEO({
+    title: 'Customer Reviews',
+    description: 'Read real customer reviews of ONE ABOVE ALL\'s handmade pouches — see why thousands of happy customers keep coming back.',
+    path: '/reviews',
+  });
   const { user } = useAuth();
   const [reviews, setReviews] = useState([]);
   const [filter, setFilter] = useState('all');

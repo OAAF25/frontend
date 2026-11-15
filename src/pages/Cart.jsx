@@ -5,10 +5,12 @@ import PageHeader from '../components/PageHeader';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import useSEO from '../hooks/useSEO';
 
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
 
 export default function Cart() {
+  useSEO({ title: 'Your Cart', noindex: true, path: '/cart' });
   const { items, setQty, removeFromCart, total, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();

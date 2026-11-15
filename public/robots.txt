@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /orders
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://oneaboveall.in/sitemap.xml

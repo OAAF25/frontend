@@ -7,8 +7,14 @@ import WhatsAppIcon from '../components/WhatsAppIcon';
 import AnimatedCounter from '../components/AnimatedCounter';
 import HeroSlider from '../components/HeroSlider';
 import TestimonialsCarousel from '../components/TestimonialsCarousel';
+import useSEO from '../hooks/useSEO';
 
 export default function Home() {
+  useSEO({
+    title: 'Handmade Mini Pouches & Leather Pouches',
+    description: 'Shop handmade mini pouches, leather pouches and keychain pouches — premium packaging for everyday essentials and bulk business orders, crafted by hand in India. Ships Pan-India.',
+    path: '/',
+  });
   const [categories, setCategories] = useState([]);
   const [featured, setFeatured] = useState([]);
   const [newArrivals, setNewArrivals] = useState([]);

@@ -7,6 +7,7 @@ import ProductCard from '../components/ProductCard';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import CustomSelect from '../components/CustomSelect';
 import BottomSheet from '../components/BottomSheet';
+import useSEO from '../hooks/useSEO';
 
 const PER_PAGE = 8;
 
@@ -16,6 +17,11 @@ const SWATCHES = [
 ];
 
 export default function Shop() {
+  useSEO({
+    title: 'Shop Handmade Pouches',
+    description: 'Browse our full range of handmade mini pouches, leather pouches and keychain pouches — multiple colours, sizes and bulk pricing for businesses.',
+    path: '/shop',
+  });
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [category, setCategory] = useState('all');

@@ -3,6 +3,13 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../api/client';
 import Layout from '../components/Layout';
 import { useCart } from '../context/CartContext';
+import useSEO from '../hooks/useSEO';
+
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://oneaboveall.in';
+// Seed products store a path relative to the frontend's own /public/images;
+// admin-uploaded ones already come back as a full backend URL from the
+// upload API — this normalises either into an absolute URL for OG/JSON-LD.
+const absoluteUrl = (src) => (src?.startsWith('http') ? src : `${SITE_URL}${src || ''}`);
 
 function Stars({ rating }) {
   const full = Math.floor(rating);
@@ -28,6 +35,36 @@ export default function ProductDetail() {
       setSize(sizes[0] || r.data.product.size);
     });
   }, [id]);
+
+  useSEO(product ? {
+    title: product.name,
+    description: product.description || `${product.name} — handmade pouch from ONE ABOVE ALL, starting at ₹${Number(product.price).toLocaleString('en-IN')}.`,
+    image: absoluteUrl(product.image_url),
+    path: `/product/${product.id}`,
+    type: 'product',
+    jsonLd: {
+      '@context': 'https://schema.org/',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      image: absoluteUrl(product.image_url),
+      brand: { '@type': 'Brand', name: 'ONE ABOVE ALL' },
+      ...(product.reviews_count > 0 && {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: product.rating,
+          reviewCount: product.reviews_count,
+        },
+      }),
+      offers: {
+        '@type': 'Offer',
+        url: `${SITE_URL}/product/${product.id}`,
+        priceCurrency: 'INR',
+        price: product.price,
+        availability: product.is_hidden ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      },
+    },
+  } : { noindex: true, title: 'Loading…' });
 
   if (!product) return <Layout><div className="container section-pad">Loading…</div></Layout>;
 

@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import CustomSelect from '../components/CustomSelect';
 import api from '../api/client';
+import useSEO from '../hooks/useSEO';
 
 const FAQS = [
   ['How long does shipping take?', 'Orders are usually shipped within 1–3 business days of confirmation and typically arrive within 3–6 business days anywhere in India.'],
@@ -15,6 +16,11 @@ const FAQS = [
 ];
 
 export default function Contact() {
+  useSEO({
+    title: 'Contact Us',
+    description: 'Get in touch with ONE ABOVE ALL on WhatsApp, Instagram or our contact form — questions, custom orders and bulk pricing.',
+    path: '/contact',
+  });
   const [openFaq, setOpenFaq] = useState(0);
   const [form, setForm] = useState({ name: '', email: '', subject: 'General Enquiry', message: '' });
   const [showMsg, setShowMsg] = useState(false);

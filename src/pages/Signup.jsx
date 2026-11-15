@@ -3,8 +3,10 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import useSEO from '../hooks/useSEO';
 
 export default function Signup() {
+  useSEO({ title: 'Sign Up', noindex: true, path: '/signup' });
   const { signup, verifyEmail, resendOtp, user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();

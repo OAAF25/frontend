@@ -3,6 +3,7 @@ import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import CustomSelect from '../components/CustomSelect';
+import useSEO from '../hooks/useSEO';
 
 const WA_NUMBER = '918882878046';
 const fmtINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
@@ -23,6 +24,11 @@ const GREAT_FOR = [
 ];
 
 export default function Customize() {
+  useSEO({
+    title: 'Customize & Bulk Orders',
+    description: 'Customize your pouch with monograms, branded tags or custom packaging, and get bulk pricing from 50 pieces — perfect for businesses and gifting.',
+    path: '/customize',
+  });
   const [qty, setQty] = useState(50);
   const [form, setForm] = useState({
     Name: '', Phone: '', 'Pouch type': '', Quantity: '', Colours: '',
