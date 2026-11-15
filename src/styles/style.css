@@ -56,8 +56,11 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
 input, textarea, select { font: inherit; }
 
-html { overflow-x: hidden; }
-body { max-width: 100%; }
+/* overflow-x on <html> breaks position:sticky in most browsers (the header
+   silently stops sticking while scrolling) — keeping the same horizontal
+   clipping on <body> instead avoids that while still preventing any wide
+   element from causing page-level horizontal scroll. */
+body { overflow-x: hidden; max-width: 100%; }
 body {
   font-family: var(--font-sans);
   background: var(--cream);
