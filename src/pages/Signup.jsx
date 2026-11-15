@@ -1,14 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Signup() {
-  const { signup, verifyEmail, resendOtp } = useAuth();
+  const { signup, verifyEmail, resendOtp, user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Already logged in — don't show the signup form at all.
+  useEffect(() => {
+    if (user) navigate(user.role === 'admin' ? '/admin' : '/orders', { replace: true });
+  }, [user, navigate]);
   const incomingEmail = location.state?.verifyEmail || '';
   const [form, setForm] = useState({ name: '', email: incomingEmail, phone: '', password: '' });
   const [error, setError] = useState('');

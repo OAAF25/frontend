@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
-  const { login, resendOtp } = useAuth();
+  const { login, resendOtp, user } = useAuth();
   const navigate = useNavigate();
+
+  // Already logged in — don't show the login form at all, just send them
+  // where they'd actually want to go instead of letting /login sit open.
+  useEffect(() => {
+    if (user) navigate(user.role === 'admin' ? '/admin' : '/orders', { replace: true });
+  }, [user, navigate]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
