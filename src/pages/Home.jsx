@@ -168,17 +168,17 @@ export default function Home() {
 
           <div className="journey-stats">
             <div className="journey-stat reveal" style={{ '--i': 0 }}>
-              <div className="ico"><i className="fa-solid fa-scissors"></i></div>
+              <div className="ico"><i className="fa-solid fa-bag-shopping"></i></div>
               <AnimatedCounter count={5000} suffix="+" />
               <span>Pouches Crafted</span>
             </div>
             <div className="journey-stat reveal" style={{ '--i': 1 }}>
-              <div className="ico"><i className="fa-solid fa-face-smile-beam"></i></div>
+              <div className="ico"><i className="fa-solid fa-heart"></i></div>
               <AnimatedCounter count={500} suffix="+" />
               <span>Happy Customers</span>
             </div>
             <div className="journey-stat reveal" style={{ '--i': 2 }}>
-              <div className="ico"><i className="fa-solid fa-swatchbook"></i></div>
+              <div className="ico"><i className="fa-solid fa-palette"></i></div>
               <AnimatedCounter count={10} suffix="+" />
               <span>Colour Options</span>
             </div>
