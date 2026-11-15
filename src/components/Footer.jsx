@@ -12,7 +12,7 @@ export default function Footer() {
             </div>
             <p>A small, growing lifestyle brand crafting handmade mini pouches and everyday essentials — designed and packed with care, one stitch at a time.</p>
             <div className="footer-social">
-              <a href="#" title="Add your Instagram link" aria-label="Instagram"><i className="fa-brands fa-instagram"></i></a>
+              <a href="https://instagram.com/oneaboveall.store" target="_blank" rel="noopener" aria-label="Instagram"><i className="fa-brands fa-instagram"></i></a>
               <a href="https://wa.me/918882878046" target="_blank" rel="noopener" aria-label="WhatsApp"><WhatsAppIcon /></a>
               <a href="#" title="Add your Facebook link" aria-label="Facebook"><i className="fa-brands fa-facebook-f"></i></a>
             </div>

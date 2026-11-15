@@ -66,7 +66,7 @@ export default function Contact() {
               <div className="ico"><i className="fa-brands fa-instagram"></i></div>
               <h3>Instagram</h3>
               <p>Follow along for new designs &amp; restocks.</p>
-              <a className="link" href="#" title="Add your Instagram handle here">@oneaboveall <span style={{ opacity: 0.5 }}>(add handle)</span></a>
+              <a className="link" href="https://instagram.com/oneaboveall.store" target="_blank" rel="noopener">@oneaboveall.store</a>
             </div>
             <div className="platform-card platform-shipping reveal" style={{ '--i': 2 }}>
               <div className="ico"><i className="fa-solid fa-truck-fast"></i></div>
