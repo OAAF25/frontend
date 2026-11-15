@@ -8,7 +8,6 @@ import ReturnRequestForm from '../components/ReturnRequestForm';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api from '../api/client';
-import { downloadInvoicePdf } from '../utils/invoicePdf';
 import useSEO from '../hooks/useSEO';
 
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
@@ -163,7 +162,7 @@ export default function OrderDetail() {
               </div>
               <div className="drawer-row-total"><span>Total</span><strong>{fmt(order.total_amount)}</strong></div>
 
-              <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => downloadInvoicePdf(order)}>
+              <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>
                 <i className="fa-solid fa-download"></i> Download Invoice
               </button>
 

@@ -5,7 +5,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/StatusBadge';
 import BottomSheet from '../../components/BottomSheet';
-import { downloadInvoicePdf } from '../../utils/invoicePdf';
 import useSEO from '../../hooks/useSEO';
 
 const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
@@ -284,7 +283,7 @@ export default function OrderDetail() {
               </>
             )}
 
-            <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => downloadInvoicePdf(order)}>
+            <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>
               <i className="fa-solid fa-download"></i> Download Invoice
             </button>
 
