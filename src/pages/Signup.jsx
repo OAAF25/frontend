@@ -17,20 +17,22 @@ export default function Signup() {
     if (user) navigate(user.role === 'admin' ? '/admin' : '/orders', { replace: true });
   }, [user, navigate]);
   const incomingEmail = location.state?.verifyEmail || '';
-  const [form, setForm] = useState({ name: '', email: incomingEmail, phone: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: incomingEmail, phone: '', password: '', accepted_terms: false });
   const [error, setError] = useState('');
   const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(false);
   const [awaitingOtp, setAwaitingOtp] = useState(!!incomingEmail);
   const [otp, setOtp] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
 
-  const emailValid = /^\S+@\S+\.\S+$/.test(form.email);
+  const emailValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(form.email);
   const phoneValid = /^[6-9][0-9]{9}$/.test(form.phone);
   const emailError = touched.email && form.email && !emailValid ? 'Please enter a valid email address.' : '';
   const phoneError = touched.phone && form.phone && !phoneValid
     ? (form.phone.length < 10 ? 'Phone number must be 10 digits.' : 'Enter a valid 10-digit mobile number.')
     : '';
+  const termsError = submitted && !form.accepted_terms ? 'You must agree to the Terms & Conditions and Privacy Policy.' : '';
 
   function markTouched(field) {
     setTouched((t) => ({ ...t, [field]: true }));
@@ -40,12 +42,25 @@ export default function Signup() {
     e.preventDefault();
     setError('');
     setTouched({ email: true, phone: true });
+    setSubmitted(true);
+    if (!form.name.trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
     if (!emailValid) {
       setError('Please enter a valid email address.');
       return;
     }
     if (!phoneValid) {
       setError('Please enter a valid 10-digit phone number.');
+      return;
+    }
+    if (form.password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
+    if (!form.accepted_terms) {
+      setError('You must agree to the Terms & Conditions and Privacy Policy to create an account.');
       return;
     }
     try {
@@ -100,15 +115,15 @@ export default function Signup() {
 
                 <div className="form-card" style={{ padding: 32, textAlign: 'left' }}>
                   {error && <div className="auth-error show">{error}</div>}
-                  <form onSubmit={onSubmit}>
+                  <form onSubmit={onSubmit} noValidate>
                     <div className="form-field">
                       <label>Full Name</label>
-                      <input type="text" placeholder="Your name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                      <input type="text" placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                     </div>
                     <div className="form-field">
                       <label>Email</label>
                       <input
-                        type="email" placeholder="you@email.com" required value={form.email}
+                        type="email" placeholder="you@email.com" value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
                         onBlur={() => markTouched('email')}
                         style={emailError ? { borderColor: 'var(--rose-dark)' } : undefined}
@@ -118,7 +133,7 @@ export default function Signup() {
                     <div className="form-field">
                       <label>Phone</label>
                       <input
-                        type="tel" placeholder="9876543210" required inputMode="numeric" maxLength={10}
+                        type="tel" placeholder="9876543210" inputMode="numeric" maxLength={10}
                         value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
                         onBlur={() => markTouched('phone')}
                         style={phoneError ? { borderColor: 'var(--rose-dark)' } : undefined}
@@ -127,9 +142,22 @@ export default function Signup() {
                     </div>
                     <div className="form-field">
                       <label>Password</label>
-                      <input type="password" placeholder="At least 8 characters" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                      <input type="password" placeholder="At least 8 characters" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
                     </div>
-                    <button type="submit" className="btn btn-primary btn-block" disabled={!!(form.email && !emailValid) || !!(form.phone && !phoneValid)}>Create Account</button>
+                    <div className="form-field" style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: termsError ? 4 : 20 }}>
+                      <input
+                        type="checkbox" id="accept-terms" checked={form.accepted_terms}
+                        onChange={(e) => setForm({ ...form, accepted_terms: e.target.checked })}
+                        style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, accentColor: 'var(--rose-dark)' }}
+                      />
+                      <label htmlFor="accept-terms" style={{ fontWeight: 400, fontSize: '0.85rem', color: 'var(--ink-soft)', cursor: 'pointer' }}>
+                        I agree to the <Link to="/terms" target="_blank" rel="noopener" style={{ color: 'var(--rose-dark)', fontWeight: 600 }}>Terms &amp; Conditions and Privacy Policy</Link>.
+                      </label>
+                    </div>
+                    {termsError && <p style={{ color: 'var(--rose-dark)', fontSize: '0.8rem', marginBottom: 16 }}>{termsError}</p>}
+                    <button type="submit" className="btn btn-primary btn-block">
+                      Create Account
+                    </button>
                   </form>
                 </div>
 
