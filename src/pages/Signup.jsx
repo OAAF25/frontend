@@ -19,19 +19,32 @@ export default function Signup() {
   const incomingEmail = location.state?.verifyEmail || '';
   const [form, setForm] = useState({ name: '', email: incomingEmail, phone: '', password: '' });
   const [error, setError] = useState('');
+  const [touched, setTouched] = useState({});
   const [awaitingOtp, setAwaitingOtp] = useState(!!incomingEmail);
   const [otp, setOtp] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
 
+  const emailValid = /^\S+@\S+\.\S+$/.test(form.email);
+  const phoneValid = /^[6-9][0-9]{9}$/.test(form.phone);
+  const emailError = touched.email && form.email && !emailValid ? 'Please enter a valid email address.' : '';
+  const phoneError = touched.phone && form.phone && !phoneValid
+    ? (form.phone.length < 10 ? 'Phone number must be 10 digits.' : 'Enter a valid 10-digit mobile number.')
+    : '';
+
+  function markTouched(field) {
+    setTouched((t) => ({ ...t, [field]: true }));
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+    setTouched({ email: true, phone: true });
+    if (!emailValid) {
       setError('Please enter a valid email address.');
       return;
     }
-    if (!/^[6-9][0-9]{9}$/.test(form.phone)) {
+    if (!phoneValid) {
       setError('Please enter a valid 10-digit phone number.');
       return;
     }
@@ -94,20 +107,29 @@ export default function Signup() {
                     </div>
                     <div className="form-field">
                       <label>Email</label>
-                      <input type="email" placeholder="you@email.com" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                      <input
+                        type="email" placeholder="you@email.com" required value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        onBlur={() => markTouched('email')}
+                        style={emailError ? { borderColor: 'var(--rose-dark)' } : undefined}
+                      />
+                      {emailError && <p style={{ color: 'var(--rose-dark)', fontSize: '0.8rem', marginTop: 6 }}>{emailError}</p>}
                     </div>
                     <div className="form-field">
                       <label>Phone</label>
                       <input
                         type="tel" placeholder="9876543210" required inputMode="numeric" maxLength={10}
                         value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
+                        onBlur={() => markTouched('phone')}
+                        style={phoneError ? { borderColor: 'var(--rose-dark)' } : undefined}
                       />
+                      {phoneError && <p style={{ color: 'var(--rose-dark)', fontSize: '0.8rem', marginTop: 6 }}>{phoneError}</p>}
                     </div>
                     <div className="form-field">
                       <label>Password</label>
                       <input type="password" placeholder="At least 8 characters" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
                     </div>
-                    <button type="submit" className="btn btn-primary btn-block">Create Account</button>
+                    <button type="submit" className="btn btn-primary btn-block" disabled={!!(form.email && !emailValid) || !!(form.phone && !phoneValid)}>Create Account</button>
                   </form>
                 </div>
 
