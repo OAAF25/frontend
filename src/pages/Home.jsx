@@ -246,7 +246,7 @@ export default function Home() {
             <p style={{ marginTop: 14, color: 'var(--ink-soft)' }}>A growing number of our pouches go straight into other small businesses' packaging — especially jewellery sellers who want their pieces to arrive feeling special.</p>
           </div>
           <ul className="check-list sticky-notes" style={{ maxWidth: 720, margin: '32px auto 0' }}>
-            <li><span className="note-tape"></span>Separate retail &amp; bulk pricing, with bulk starting at ₹12/pc</li>
+            <li><span className="note-tape"></span>Separate retail &amp; bulk pricing, with better rates as your order size grows</li>
             <li><span className="note-tape"></span>Recently made more affordable so small businesses can order comfortably</li>
             <li><span className="note-tape"></span>Custom colours, branding tags and monograms on request</li>
             <li><span className="note-tape"></span>Fast WhatsApp ordering — no complicated checkout</li>
