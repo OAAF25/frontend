@@ -86,7 +86,7 @@ export default function Home() {
           </div>
           <div className="chip-row reveal">
             {categories.map((c) => (
-              <Link className="category-card" key={c.id} to={c.link?.startsWith('customize') ? '/customize' : '/shop'}>
+              <Link className="category-card" key={c.id} to={c.link?.startsWith('customize') ? '/customize' : `/shop?category=${encodeURIComponent(c.slug)}`}>
                 <img src={c.image_url} alt={c.title} />
                 <div className="label"><strong>{c.title}</strong><span>{c.subtitle}</span></div>
               </Link>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import api from '../api/client';
 import Layout from '../components/Layout';
@@ -23,9 +23,10 @@ export default function Shop() {
     description: 'Browse our full range of handmade mini pouches, leather pouches and keychain pouches — multiple colours, sizes and bulk pricing for businesses.',
     path: '/shop',
   });
+  const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState(searchParams.get('category') || 'all');
   const [size, setSize] = useState('all');
   const [color, setColor] = useState(null);
   const [sort, setSort] = useState('featured');

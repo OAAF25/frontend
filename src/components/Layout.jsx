@@ -46,10 +46,21 @@ export default function Layout({ children }) {
     // with native touch.
     const cleanups = [];
     document.querySelectorAll(DRAG_SCROLL_SELECTOR).forEach((row) => {
-      let isDown = false, startX = 0, startScroll = 0;
-      const onDown = (e) => { isDown = true; startX = e.pageX; startScroll = row.scrollLeft; row.classList.add('dragging'); };
-      const onUp = () => { isDown = false; row.classList.remove('dragging'); };
-      const onMove = (e) => { if (isDown) row.scrollLeft = startScroll - (e.pageX - startX); };
+      // Only the 'dragging' class (which disables clicks on child links via
+      // CSS) once the pointer has actually moved past a small threshold —
+      // adding it immediately on mousedown swallowed plain clicks on cards/
+      // links inside the row, since mouseup often doesn't clear it in time
+      // before the browser resolves the click's target.
+      let isDown = false, dragging = false, startX = 0, startScroll = 0;
+      const DRAG_THRESHOLD = 6;
+      const onDown = (e) => { isDown = true; dragging = false; startX = e.pageX; startScroll = row.scrollLeft; };
+      const onUp = () => { isDown = false; if (dragging) { dragging = false; row.classList.remove('dragging'); } };
+      const onMove = (e) => {
+        if (!isDown) return;
+        const dx = e.pageX - startX;
+        if (!dragging && Math.abs(dx) > DRAG_THRESHOLD) { dragging = true; row.classList.add('dragging'); }
+        if (dragging) row.scrollLeft = startScroll - dx;
+      };
       row.addEventListener('mousedown', onDown);
       window.addEventListener('mouseup', onUp);
       window.addEventListener('mousemove', onMove);
