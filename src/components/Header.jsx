@@ -51,6 +51,7 @@ export default function Header() {
                         <Link to="/admin" onClick={() => setAccountOpen(false)}>Admin Dashboard</Link>
                       )}
                       <Link to="/orders" onClick={() => setAccountOpen(false)}>My Orders</Link>
+                      <Link to="/account/addresses" onClick={() => setAccountOpen(false)}>My Addresses</Link>
                       <button onClick={() => { logout(); setAccountOpen(false); }}>Log Out</button>
                     </>
                   ) : (

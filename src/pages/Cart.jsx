@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, ShoppingCart, Sparkles } from 'lucide-react';
+import { Trash2, ShoppingCart, Sparkles, Plus, MapPin, Home as HomeIcon } from 'lucide-react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
+import BottomSheet from '../components/BottomSheet';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
@@ -15,17 +16,33 @@ export default function Cart() {
   const { items, setQty, removeFromCart, total, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [address, setAddress] = useState({ name: user?.name || '', phone: user?.phone || '', line: '', city: '', pin: '' });
+  const [addresses, setAddresses] = useState([]);
+  const [addressesLoaded, setAddressesLoaded] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [payment, setPayment] = useState('COD');
   const [placing, setPlacing] = useState(false);
   const [waName, setWaName] = useState(user?.name || '');
   const [waPhone, setWaPhone] = useState(user?.phone || '');
   const [waAddress, setWaAddress] = useState('');
   const [promo, setPromo] = useState(null);
+  const [checkoutOption, setCheckoutOption] = useState(null); // 'address' | 'whatsapp' | null
 
   useEffect(() => {
     api.get('/promo/first100').then(({ data }) => setPromo(data)).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    api.get('/addresses').then(({ data }) => {
+      setAddresses(data.addresses);
+      setAddressesLoaded(true);
+      const def = data.addresses.find((a) => Number(a.is_default)) || data.addresses[0];
+      if (def) setSelectedAddressId(def.id);
+    });
+  }, [user]);
+
+  const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || null;
 
   // Preview only — the server re-computes and charges the authoritative amount.
   const freeDeliveryAt = promo?.free_delivery_threshold ?? 1499;
@@ -35,14 +52,20 @@ export default function Cart() {
   const discount = promoActive ? Math.round(total * 0.10 * 100) / 100 : 0;
   const grandTotal = Math.round((total - discount + deliveryFee) * 100) / 100;
 
+  function addressPayload() {
+    const a = selectedAddress;
+    return { name: a.name, phone: a.phone, line: a.line, city: a.city, state: a.state, pin: a.pin };
+  }
+
   async function placeOrder(e) {
     e.preventDefault();
+    if (!selectedAddress) return;
     setPlacing(true);
     try {
       if (payment === 'Razorpay') {
         await payWithRazorpay();
       } else {
-        await api.post('/orders', { items, address, payment_method: 'COD' });
+        await api.post('/orders', { items, address: addressPayload(), payment_method: 'COD' });
         clearCart();
         navigate('/orders', { replace: true });
       }
@@ -61,6 +84,7 @@ export default function Cart() {
       return;
     }
 
+    const address = addressPayload();
     const { data } = await api.post('/payments/razorpay/order', { items, address });
 
     await new Promise((resolve, reject) => {
@@ -171,105 +195,145 @@ export default function Cart() {
             </div>
 
             <div>
-              {!!items.length && (
-                <div className="form-card reveal" style={{ padding: '22px 28px', marginBottom: 20 }}>
-                  <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Prefer WhatsApp?</h3>
-                  <p style={{ fontSize: '0.86rem', color: 'var(--ink-soft)', marginBottom: 14 }}>Add your delivery details (optional) and send these items straight to us on WhatsApp.</p>
-                  <div className="form-field" style={{ marginBottom: 10 }}>
-                    <input type="text" placeholder="Your name" value={waName} onChange={(e) => setWaName(e.target.value)} />
-                  </div>
-                  <div className="form-field" style={{ marginBottom: 10 }}>
-                    <input type="tel" placeholder="Phone number" value={waPhone} onChange={(e) => setWaPhone(e.target.value)} />
-                  </div>
-                  <div className="form-field" style={{ marginBottom: 14 }}>
-                    <textarea placeholder="Delivery address" rows={2} value={waAddress} onChange={(e) => setWaAddress(e.target.value)}></textarea>
-                  </div>
-                  <button type="button" className="btn btn-wa btn-block" onClick={sendOnWhatsApp}>
-                    <i className="fa-brands fa-whatsapp"></i> Send Cart on WhatsApp
-                  </button>
-                </div>
-              )}
-
-              {!user ? (
-                <div className="form-card reveal" style={{ padding: 28 }}>
+              {!user && (
+                <div className="form-card reveal" style={{ padding: 28, marginBottom: 20 }}>
                   <h3 style={{ fontSize: '1.05rem', marginBottom: 10 }}>Log in to check out</h3>
                   <p style={{ fontSize: '0.88rem', color: 'var(--ink-soft)', marginBottom: 18 }}>Create an account or log in so we can save your order and let you track delivery.</p>
                   <Link to="/login" className="btn btn-primary btn-block" style={{ marginBottom: 10 }}>Log In</Link>
                   <Link to="/signup" className="btn btn-outline btn-block">Sign Up</Link>
                 </div>
-              ) : !!items.length && (
-                <div className="form-card reveal" style={{ padding: 28 }}>
-                  <h3 style={{ fontSize: '1.05rem', marginBottom: 16 }}>Delivery Address</h3>
-                  <form onSubmit={placeOrder}>
-                    <div className="form-field">
-                      <label>Full Name</label>
-                      <input type="text" required value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })} />
-                    </div>
-                    <div className="form-field">
-                      <label>Phone</label>
-                      <input type="tel" required value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} />
-                    </div>
-                    <div className="form-field">
-                      <label>Address</label>
-                      <textarea placeholder="House no., street, area" required value={address.line} onChange={(e) => setAddress({ ...address, line: e.target.value })}></textarea>
-                    </div>
-                    <div className="form-grid">
-                      <div className="form-field">
-                        <label>City</label>
-                        <input type="text" required value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })} />
-                      </div>
-                      <div className="form-field">
-                        <label>Pincode</label>
-                        <input type="text" required value={address.pin} onChange={(e) => setAddress({ ...address, pin: e.target.value })} />
-                      </div>
-                    </div>
+              )}
 
-                    <h3 style={{ fontSize: '1.05rem', margin: '20px 0 14px' }}>Payment Method</h3>
-                    <div className="pay-methods">
-                      <label className="pay-method">
-                        <input type="radio" name="pay" value="COD" checked={payment === 'COD'} onChange={() => setPayment('COD')} />
-                        <span><span className="pm-name">Cash on Delivery</span><span className="pm-note">Pay when your pouch arrives</span></span>
-                      </label>
-                      <label className="pay-method">
-                        <input type="radio" name="pay" value="Razorpay" checked={payment === 'Razorpay'} onChange={() => setPayment('Razorpay')} />
-                        <span><span className="pm-name">UPI / Card</span><span className="pm-note">Pay securely via Razorpay</span></span>
-                      </label>
-                    </div>
+              {!!items.length && (
+                <div className="form-card reveal" style={{ padding: 0, overflow: 'hidden' }}>
+                  <div className="accordion" style={{ gap: 0 }}>
+                    {!!user && (
+                      <div className={`acc-item${checkoutOption === 'address' ? ' open' : ''}`} style={{ boxShadow: 'none', borderRadius: 0, borderBottom: '1px solid var(--cream-soft)' }}>
+                        <button type="button" className="acc-head" onClick={() => setCheckoutOption(checkoutOption === 'address' ? null : 'address')}>
+                          <span>Delivery Address &amp; Checkout</span><Plus className="ico-svg" />
+                        </button>
+                        <div className="acc-body" style={{ maxHeight: checkoutOption === 'address' ? 2000 : 0 }}>
+                          <div className="acc-body-in" style={{ padding: '0 28px 28px' }}>
+                            {addressesLoaded && !addresses.length && (
+                              <div className="empty-state">
+                                <MapPin className="ico-svg" />
+                                <p>Add a delivery address to continue.</p>
+                                <Link to="/account/addresses" className="btn btn-primary btn-sm" style={{ marginTop: 12 }}>Add Delivery Address</Link>
+                              </div>
+                            )}
 
-                    {promoActive && (
-                      <div className="policy-note" style={{ marginTop: 20 }}>
-                        <Sparkles className="ico-svg" />
-                        <span>You're one of our first 100 customers — <strong>10% off</strong> this order, automatically applied! Only {promo.remaining} spot{promo.remaining === 1 ? '' : 's'} left.</span>
+                            {!!selectedAddress && (
+                              <form onSubmit={placeOrder}>
+                                <h3 style={{ fontSize: '1.05rem', marginBottom: 12 }}>Delivering To</h3>
+                                <div className="policy-note" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
+                                  <HomeIcon className="ico-svg" />
+                                  <span>
+                                    <strong>{selectedAddress.label}</strong> — {selectedAddress.name}<br />
+                                    {selectedAddress.line}, {selectedAddress.city}, {selectedAddress.state} - {selectedAddress.pin}<br />
+                                    {selectedAddress.phone}
+                                    <br />
+                                    <button type="button" className="admin-mini-btn" style={{ marginTop: 8 }} onClick={() => setPickerOpen(true)}>
+                                      Change Address
+                                    </button>
+                                  </span>
+                                </div>
+
+                                <h3 style={{ fontSize: '1.05rem', margin: '20px 0 14px' }}>Payment Method</h3>
+                                <div className="pay-methods">
+                                  <label className="pay-method">
+                                    <input type="radio" name="pay" value="COD" checked={payment === 'COD'} onChange={() => setPayment('COD')} />
+                                    <span><span className="pm-name">Cash on Delivery</span><span className="pm-note">Pay when your pouch arrives</span></span>
+                                  </label>
+                                  <label className="pay-method">
+                                    <input type="radio" name="pay" value="Razorpay" checked={payment === 'Razorpay'} onChange={() => setPayment('Razorpay')} />
+                                    <span><span className="pm-name">UPI / Card</span><span className="pm-note">Pay securely via Razorpay</span></span>
+                                  </label>
+                                </div>
+
+                                {promoActive && (
+                                  <div className="policy-note" style={{ marginTop: 20 }}>
+                                    <Sparkles className="ico-svg" />
+                                    <span>You're one of our first 100 customers — <strong>10% off</strong> this order, automatically applied! Only {promo.remaining} spot{promo.remaining === 1 ? '' : 's'} left.</span>
+                                  </div>
+                                )}
+
+                                <div className="order-summary-box" style={{ marginTop: 20 }}>
+                                  <div className="row"><span>Subtotal</span><strong>{fmt(total)}</strong></div>
+                                  {promoActive && (
+                                    <div className="row"><span>First 100 discount (10%)</span><strong>−{fmt(discount)}</strong></div>
+                                  )}
+                                  <div className="row">
+                                    <span>Delivery</span>
+                                    <strong>{deliveryFee === 0 ? 'FREE' : fmt(deliveryFee)}</strong>
+                                  </div>
+                                  {deliveryFee > 0 && (
+                                    <p style={{ fontSize: '0.78rem', color: 'var(--ink-soft)', margin: '4px 0 0' }}>
+                                      Free delivery on orders above {fmt(freeDeliveryAt)}
+                                    </p>
+                                  )}
+                                  <div className="row total"><span>Total</span><strong>{fmt(grandTotal)}</strong></div>
+                                </div>
+
+                                <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 18 }} disabled={placing}>
+                                  {placing ? 'Placing…' : 'Place Order'}
+                                </button>
+                              </form>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     )}
 
-                    <div className="order-summary-box" style={{ marginTop: 20 }}>
-                      <div className="row"><span>Subtotal</span><strong>{fmt(total)}</strong></div>
-                      {promoActive && (
-                        <div className="row"><span>First 100 discount (10%)</span><strong>−{fmt(discount)}</strong></div>
-                      )}
-                      <div className="row">
-                        <span>Delivery</span>
-                        <strong>{deliveryFee === 0 ? 'FREE' : fmt(deliveryFee)}</strong>
+                    <div className={`acc-item${checkoutOption === 'whatsapp' ? ' open' : ''}`} style={{ boxShadow: 'none', borderRadius: 0 }}>
+                      <button type="button" className="acc-head" onClick={() => setCheckoutOption(checkoutOption === 'whatsapp' ? null : 'whatsapp')}>
+                        <span>Prefer WhatsApp?</span><Plus className="ico-svg" />
+                      </button>
+                      <div className="acc-body" style={{ maxHeight: checkoutOption === 'whatsapp' ? 900 : 0 }}>
+                        <div className="acc-body-in" style={{ padding: '0 28px 28px' }}>
+                          <p style={{ fontSize: '0.86rem', color: 'var(--ink-soft)', marginBottom: 14 }}>Add your delivery details (optional) and send these items straight to us on WhatsApp.</p>
+                          <div className="form-field" style={{ marginBottom: 10 }}>
+                            <input type="text" placeholder="Your name" value={waName} onChange={(e) => setWaName(e.target.value)} />
+                          </div>
+                          <div className="form-field" style={{ marginBottom: 10 }}>
+                            <input type="tel" placeholder="Phone number" value={waPhone} onChange={(e) => setWaPhone(e.target.value)} />
+                          </div>
+                          <div className="form-field" style={{ marginBottom: 14 }}>
+                            <textarea placeholder="Delivery address" rows={2} value={waAddress} onChange={(e) => setWaAddress(e.target.value)}></textarea>
+                          </div>
+                          <button type="button" className="btn btn-wa btn-block" onClick={sendOnWhatsApp}>
+                            <i className="fa-brands fa-whatsapp"></i> Send Cart on WhatsApp
+                          </button>
+                        </div>
                       </div>
-                      {deliveryFee > 0 && (
-                        <p style={{ fontSize: '0.78rem', color: 'var(--ink-soft)', margin: '4px 0 0' }}>
-                          Free delivery on orders above {fmt(freeDeliveryAt)}
-                        </p>
-                      )}
-                      <div className="row total"><span>Total</span><strong>{fmt(grandTotal)}</strong></div>
                     </div>
-
-                    <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 18 }} disabled={placing}>
-                      {placing ? 'Placing…' : 'Place Order'}
-                    </button>
-                  </form>
+                  </div>
                 </div>
               )}
             </div>
           </div>
         </div>
       </section>
+
+      <BottomSheet open={pickerOpen} onClose={() => setPickerOpen(false)} title="Select Delivery Address">
+        <div style={{ padding: '0 28px 28px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {addresses.map((a) => (
+            <label
+              className="pay-method"
+              key={a.id}
+              style={{ alignItems: 'flex-start' }}
+              onClick={() => { setSelectedAddressId(a.id); setPickerOpen(false); }}
+            >
+              <input type="radio" name="addr" checked={a.id === selectedAddressId} onChange={() => {}} />
+              <span>
+                <span className="pm-name">{a.label} — {a.name}</span>
+                <span className="pm-note">{a.line}, {a.city}, {a.state} - {a.pin}</span>
+                <span className="pm-note">{a.phone}</span>
+              </span>
+            </label>
+          ))}
+          <Link to="/account/addresses" className="btn btn-outline btn-block">+ Add New Address</Link>
+        </div>
+      </BottomSheet>
     </Layout>
   );
 }
