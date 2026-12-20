@@ -161,6 +161,15 @@ export default function OrderDetail() {
                   );
                 })}
               </div>
+              {(Number(order.discount_amount) > 0 || Number(order.delivery_fee) > 0) && (
+                <>
+                  <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>Subtotal</span><span>{fmt(order.items_subtotal)}</span></div>
+                  {Number(order.discount_amount) > 0 && (
+                    <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>First 100 discount</span><span>−{fmt(order.discount_amount)}</span></div>
+                  )}
+                  <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>Delivery</span><span>{Number(order.delivery_fee) > 0 ? fmt(order.delivery_fee) : 'FREE'}</span></div>
+                </>
+              )}
               <div className="drawer-row-total"><span>Total</span><strong>{fmt(order.total_amount)}</strong></div>
 
               <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>

@@ -465,7 +465,7 @@ section { position: relative; }
   min-width: max-content;
   gap: 60px;
   padding-left: 100%;
-  animation: marquee 22s linear infinite;
+  animation: marquee 40s linear infinite;
 }
 .announce-track span { display: inline-flex; align-items: center; gap: 10px; }
 .announce-track i { color: var(--gold); }

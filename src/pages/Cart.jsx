@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, ShoppingCart } from 'lucide-react';
+import { Trash2, ShoppingCart, Sparkles } from 'lucide-react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import { useCart } from '../context/CartContext';
@@ -21,6 +21,19 @@ export default function Cart() {
   const [waName, setWaName] = useState(user?.name || '');
   const [waPhone, setWaPhone] = useState(user?.phone || '');
   const [waAddress, setWaAddress] = useState('');
+  const [promo, setPromo] = useState(null);
+
+  useEffect(() => {
+    api.get('/promo/first100').then(({ data }) => setPromo(data)).catch(() => {});
+  }, []);
+
+  // Preview only — the server re-computes and charges the authoritative amount.
+  const freeDeliveryAt = promo?.free_delivery_threshold ?? 1499;
+  const flatDeliveryFee = promo?.delivery_fee ?? 49;
+  const deliveryFee = total >= freeDeliveryAt ? 0 : flatDeliveryFee;
+  const promoActive = !!promo?.active;
+  const discount = promoActive ? Math.round(total * 0.10 * 100) / 100 : 0;
+  const grandTotal = Math.round((total - discount + deliveryFee) * 100) / 100;
 
   async function placeOrder(e) {
     e.preventDefault();
@@ -223,9 +236,28 @@ export default function Cart() {
                       </label>
                     </div>
 
+                    {promoActive && (
+                      <div className="policy-note" style={{ marginTop: 20 }}>
+                        <Sparkles className="ico-svg" />
+                        <span>You're one of our first 100 customers — <strong>10% off</strong> this order, automatically applied! Only {promo.remaining} spot{promo.remaining === 1 ? '' : 's'} left.</span>
+                      </div>
+                    )}
+
                     <div className="order-summary-box" style={{ marginTop: 20 }}>
                       <div className="row"><span>Subtotal</span><strong>{fmt(total)}</strong></div>
-                      <div className="row total"><span>Total</span><strong>{fmt(total)}</strong></div>
+                      {promoActive && (
+                        <div className="row"><span>First 100 discount (10%)</span><strong>−{fmt(discount)}</strong></div>
+                      )}
+                      <div className="row">
+                        <span>Delivery</span>
+                        <strong>{deliveryFee === 0 ? 'FREE' : fmt(deliveryFee)}</strong>
+                      </div>
+                      {deliveryFee > 0 && (
+                        <p style={{ fontSize: '0.78rem', color: 'var(--ink-soft)', margin: '4px 0 0' }}>
+                          Free delivery on orders above {fmt(freeDeliveryAt)}
+                        </p>
+                      )}
+                      <div className="row total"><span>Total</span><strong>{fmt(grandTotal)}</strong></div>
                     </div>
 
                     <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 18 }} disabled={placing}>
