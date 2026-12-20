@@ -8,7 +8,7 @@ import useSEO from '../hooks/useSEO';
 
 const WA_NUMBER = '918882878046';
 const fmtINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
-const tierFor = (qty) => (qty >= 200 ? 12 : qty >= 50 ? 13 : 15);
+const tierFor = (qty) => (qty >= 200 ? 15 : qty >= 50 ? 17 : 20);
 
 const STEPS = [
   ['Choose Your Base', 'Silk brocade keychain pouch or premium PU leather envelope pouch.'],
@@ -100,9 +100,9 @@ export default function Customize() {
               <table className="price-table">
                 <thead><tr><th>Order Type</th><th>Quantity</th><th>Price</th><th></th></tr></thead>
                 <tbody>
-                  <tr><td><strong>Retail / Single Piece</strong></td><td>1 – 49 pcs</td><td>Starting at ₹15/pc</td><td></td></tr>
-                  <tr className="highlight"><td><strong>Small Bulk</strong></td><td>50 – 199 pcs</td><td>Starting at ₹13/pc</td><td><span className="tier-badge">Popular</span></td></tr>
-                  <tr><td><strong>Business Bulk</strong></td><td>200+ pcs</td><td>Starting at ₹12/pc</td><td><span className="tier-badge">Best</span></td></tr>
+                  <tr><td><strong>Retail / Single Piece</strong></td><td>1 – 49 pcs</td><td>Starting at ₹20/pc</td><td></td></tr>
+                  <tr className="highlight"><td><strong>Small Bulk</strong></td><td>50 – 199 pcs</td><td>Starting at ₹17/pc</td><td><span className="tier-badge">Popular</span></td></tr>
+                  <tr><td><strong>Business Bulk</strong></td><td>200+ pcs</td><td>Starting at ₹15/pc</td><td><span className="tier-badge">Best</span></td></tr>
                 </tbody>
               </table>
             </div>

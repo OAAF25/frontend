@@ -291,7 +291,7 @@ export default function Home() {
         <div className="container maker-grid">
           <div className="maker-portrait reveal-scale">
             <div className="portrait-frame">
-              <img src="/images/client/514058926_18007133165781477_6587015639208895996_n.webp" alt="Founder of ONE ABOVE ALL" />
+              <img src="/images/client/founder.webp" alt="Founder of ONE ABOVE ALL" />
             </div>
             <span className="sticker gold" style={{ bottom: '6px', right: '-14px', fontSize: '1.2rem', transform: 'rotate(6deg)' }}>handmade ✦</span>
           </div>

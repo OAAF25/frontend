@@ -207,7 +207,7 @@ export default function Shop() {
           <div className="reveal">
             <span className="eyebrow">Buying for a business?</span>
             <h2 className="h-sub">Need these in bulk for your brand?</h2>
-            <p style={{ marginTop: 12, color: 'var(--ink-soft)' }}>Jewellery sellers, gifting businesses and event planners — get volume pricing starting at ₹12/pc with our live calculator.</p>
+            <p style={{ marginTop: 12, color: 'var(--ink-soft)' }}>Jewellery sellers, gifting businesses and event planners — get volume pricing starting at ₹15/pc with our live calculator.</p>
             <Link to="/customize" className="btn btn-primary" style={{ marginTop: 20 }}>Open Bulk Calculator <ArrowRight className="ico-svg" /></Link>
           </div>
           <div className="reveal" style={{ '--i': 1 }}>

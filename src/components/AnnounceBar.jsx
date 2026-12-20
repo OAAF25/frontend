@@ -1,8 +1,8 @@
 import { Sparkles, Gem, MessageCircle, Truck } from 'lucide-react';
 
 const MESSAGES = [
-  [Sparkles, 'New prices are live — Mini Pouches from ₹15/pc'],
-  [Gem, 'Bulk orders from ₹12/pc'],
+  [Sparkles, 'New prices are live — Mini Pouches from ₹20/pc'],
+  [Gem, 'Bulk orders from ₹15/pc'],
   [MessageCircle, 'DM to customize your pouch today'],
   [Truck, 'Ships Pan-India'],
 ];
