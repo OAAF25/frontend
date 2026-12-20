@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { X, Star, StarHalf, RotateCcw, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { useQuickView } from '../context/QuickViewContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
@@ -9,9 +10,9 @@ function Stars({ rating }) {
   const full = Math.floor(rating);
   const half = rating - full >= 0.5;
   const stars = [];
-  for (let i = 0; i < full; i++) stars.push(<i key={`f${i}`} className="fa-solid fa-star"></i>);
-  if (half) stars.push(<i key="half" className="fa-solid fa-star-half-stroke"></i>);
-  for (let i = full + (half ? 1 : 0); i < 5; i++) stars.push(<i key={`e${i}`} className="fa-regular fa-star"></i>);
+  for (let i = 0; i < full; i++) stars.push(<Star key={`f${i}`} className="ico-svg" fill="currentColor" />);
+  if (half) stars.push(<StarHalf key="half" className="ico-svg" fill="currentColor" />);
+  for (let i = full + (half ? 1 : 0); i < 5; i++) stars.push(<Star key={`e${i}`} className="ico-svg" fill="none" />);
   return <>{stars}</>;
 }
 
@@ -60,7 +61,7 @@ export default function QuickViewModal() {
   return (
     <div className="modal-overlay open" onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="modal-box">
-        <button className="modal-close" aria-label="Close" onClick={close}><i className="fa-solid fa-xmark"></i></button>
+        <button className="modal-close" aria-label="Close" onClick={close}><X className="ico-svg" /></button>
         <div className="modal-media-col">
           <div className="modal-media"><img src={images[activeImg]} alt={p.name} /></div>
           {images.length > 1 && (
@@ -97,18 +98,18 @@ export default function QuickViewModal() {
             </div>
             {p.bulk_price && <p className="product-bulk">Bulk from ₹{Number(p.bulk_price).toLocaleString('en-IN')} / pc (50+ pcs)</p>}
             <div className="policy-note">
-              <i className="fa-solid fa-rotate-left"></i>
+              <RotateCcw className="ico-svg" />
               <span>7-day return &amp; exchange on damaged, defective or incorrect items. <Link to="/return-policy" onClick={close}>See full policy</Link></span>
             </div>
           </div>
           <div className="modal-footer">
             <div className="qty-stepper">
-              <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}><i className="fa-solid fa-minus"></i></button>
+              <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus className="ico-svg" /></button>
               <input type="number" value={qty} min={1} onChange={(e) => setQty(Math.max(1, parseInt(e.target.value, 10) || 1))} />
-              <button aria-label="Increase quantity" onClick={() => setQty((q) => q + 1)}><i className="fa-solid fa-plus"></i></button>
+              <button aria-label="Increase quantity" onClick={() => setQty((q) => q + 1)}><Plus className="ico-svg" /></button>
             </div>
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleAddToCart}>
-              <i className="fa-solid fa-cart-plus"></i> Add to Cart
+              <ShoppingCart className="ico-svg" /> Add to Cart
             </button>
           </div>
         </div>

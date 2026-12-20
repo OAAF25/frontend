@@ -1,8 +1,10 @@
+import { Sparkles, Gem, MessageCircle, Truck } from 'lucide-react';
+
 const MESSAGES = [
-  ['fa-sparkles', 'New prices are live — Mini Pouches from ₹15/pc'],
-  ['fa-gem', 'Bulk orders from ₹12/pc'],
-  ['fa-ribbon', 'DM to customize your pouch today'],
-  ['fa-truck-fast', 'Ships Pan-India'],
+  [Sparkles, 'New prices are live — Mini Pouches from ₹15/pc'],
+  [Gem, 'Bulk orders from ₹12/pc'],
+  [MessageCircle, 'DM to customize your pouch today'],
+  [Truck, 'Ships Pan-India'],
 ];
 
 /** Scrolling marquee bar above the header — doubled list for a seamless loop, same as the demo. */
@@ -11,8 +13,8 @@ export default function AnnounceBar() {
   return (
     <div className="announce">
       <div className="announce-track">
-        {items.map(([icon, text], i) => (
-          <span key={i}><i className={`fa-solid ${icon}`}></i> {text}</span>
+        {items.map(([Icon, text], i) => (
+          <span key={i}><Icon className="ico-svg" /> {text}</span>
         ))}
       </div>
     </div>

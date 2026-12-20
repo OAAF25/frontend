@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  TrendingUp, Package, RotateCcw, ShoppingBag, Grip, Heart, Images, Quote,
+  Clapperboard, Star, ShieldCheck, Menu, ExternalLink, LogOut,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useSEO from '../../hooks/useSEO';
 import SalesPanel from './panels/SalesPanel';
@@ -12,17 +16,17 @@ import SecurityPanel from './panels/SecurityPanel';
 import ReturnsPanel from './panels/ReturnsPanel';
 
 const TABS = [
-  { key: 'sales', label: 'Sales', icon: 'fa-chart-line' },
-  { key: 'orders', label: 'Orders', icon: 'fa-box' },
-  { key: 'returns', label: 'Returns & Exchanges', icon: 'fa-rotate-left' },
-  { key: 'products', label: 'Products', icon: 'fa-bag-shopping' },
-  { key: 'categories', label: 'Shop by Category', icon: 'fa-grip' },
-  { key: 'featured', label: 'Loved by You', icon: 'fa-heart' },
-  { key: 'gallery', label: 'See Them in Action', icon: 'fa-images' },
-  { key: 'testimonials', label: 'Customer Love', icon: 'fa-quote-left' },
-  { key: 'instagram_reels', label: 'Instagram Reels', icon: 'fa-clapperboard' },
-  { key: 'reviews', label: 'Reviews', icon: 'fa-star' },
-  { key: 'security', label: 'Security Log', icon: 'fa-shield-halved' },
+  { key: 'sales', label: 'Sales', icon: TrendingUp },
+  { key: 'orders', label: 'Orders', icon: Package },
+  { key: 'returns', label: 'Returns & Exchanges', icon: RotateCcw },
+  { key: 'products', label: 'Products', icon: ShoppingBag },
+  { key: 'categories', label: 'Shop by Category', icon: Grip },
+  { key: 'featured', label: 'Loved by You', icon: Heart },
+  { key: 'gallery', label: 'See Them in Action', icon: Images },
+  { key: 'testimonials', label: 'Customer Love', icon: Quote },
+  { key: 'instagram_reels', label: 'Instagram Reels', icon: Clapperboard },
+  { key: 'reviews', label: 'Reviews', icon: Star },
+  { key: 'security', label: 'Security Log', icon: ShieldCheck },
 ];
 
 export default function AdminDashboard() {
@@ -82,7 +86,7 @@ export default function AdminDashboard() {
       <div className="admin-topbar">
         <span className="admin-topbar-name">{user.name}</span>
         <button className="admin-menu-toggle" type="button" aria-label="Open menu" onClick={() => setSidebarOpen(true)}>
-          <i className="fa-solid fa-bars"></i>
+          <Menu className="ico-svg" />
         </button>
       </div>
       <div className={`admin-sidebar-backdrop${sidebarOpen ? ' open' : ''}`} onClick={() => setSidebarOpen(false)}></div>
@@ -101,15 +105,15 @@ export default function AdminDashboard() {
                   className={`admin-nav-btn${tab === t.key ? ' active' : ''}`}
                   onClick={() => selectTab(t.key)}
                 >
-                  <i className={`fa-solid ${t.icon}`}></i> <span>{t.label}</span>
+                  <t.icon className="ico-svg" /> <span>{t.label}</span>
                 </button>
               ))}
             </nav>
             <a className="admin-sidebar-action" href="/">
-              <i className="fa-solid fa-arrow-up-right-from-square"></i> <span>View Site</span>
+              <ExternalLink className="ico-svg" /> <span>View Site</span>
             </a>
             <button className="admin-sidebar-action is-logout" onClick={() => logout().then(() => navigate('/'))}>
-              <i className="fa-solid fa-right-from-bracket"></i> <span>Log Out</span>
+              <LogOut className="ico-svg" /> <span>Log Out</span>
             </button>
           </aside>
           <div className="admin-content">{renderPanel()}</div>

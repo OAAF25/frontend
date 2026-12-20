@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MessageCircle, Truck, CheckCircle2, HelpCircle, Plus } from 'lucide-react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import WhatsAppIcon from '../components/WhatsAppIcon';
@@ -52,7 +53,7 @@ export default function Contact() {
       <section className="section-pad-sm">
         <div className="container">
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            <span className="eyebrow-badge mint"><i className="fa-solid fa-comments"></i> We'd love to hear from you</span>
+            <span className="eyebrow-badge mint"><MessageCircle className="ico-svg" /> We'd love to hear from you</span>
             <h2 className="nowrap-heading">Reach Us However You Like</h2>
           </div>
           <div className="platform-grid">
@@ -69,7 +70,7 @@ export default function Contact() {
               <a className="link" href="https://instagram.com/oneaboveall.store" target="_blank" rel="noopener">@oneaboveall.store</a>
             </div>
             <div className="platform-card platform-shipping reveal" style={{ '--i': 2 }}>
-              <div className="ico"><i className="fa-solid fa-truck-fast"></i></div>
+              <div className="ico"><Truck className="ico-svg" /></div>
               <h3>Shipping</h3>
               <p>Based in India, shipping pouches pan-India.</p>
               <span className="link" style={{ color: 'var(--ink-faint)' }}>3–6 business days</span>
@@ -105,7 +106,7 @@ export default function Contact() {
               </div>
               <button type="submit" className="btn btn-primary btn-block" disabled={sending}>{sending ? 'Sending…' : 'Send Message'}</button>
               {error && <p style={{ color: 'var(--rose-dark)', fontSize: '0.84rem', marginTop: 10 }}>{error}</p>}
-              <div className={`form-msg${showMsg ? ' show' : ''}`}><i className="fa-solid fa-circle-check"></i> Thank you! Your message has been sent.</div>
+              <div className={`form-msg${showMsg ? ' show' : ''}`}><CheckCircle2 className="ico-svg" /> Thank you! Your message has been sent.</div>
             </form>
           </div>
 
@@ -117,9 +118,9 @@ export default function Contact() {
             <a href="https://wa.me/918882878046" target="_blank" rel="noopener" className="btn btn-wa" style={{ marginTop: 20 }}><WhatsAppIcon /> Chat Now</a>
 
             <ul className="check-list" style={{ marginTop: 28, marginBottom: 28 }}>
-              <li><i className="fa-solid fa-circle-check"></i> Share reference images or colour swatches instantly</li>
-              <li><i className="fa-solid fa-circle-check"></i> Get a final quote confirmed in minutes, not days</li>
-              <li><i className="fa-solid fa-circle-check"></i> Track your order status directly in the chat</li>
+              <li><CheckCircle2 className="ico-svg" /> Share reference images or colour swatches instantly</li>
+              <li><CheckCircle2 className="ico-svg" /> Get a final quote confirmed in minutes, not days</li>
+              <li><CheckCircle2 className="ico-svg" /> Track your order status directly in the chat</li>
             </ul>
 
             <div className="split-media reveal-scale">
@@ -134,14 +135,14 @@ export default function Contact() {
       <section className="section-pad bg-cream-soft" id="faq">
         <div className="container" style={{ maxWidth: 800 }}>
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            <span className="eyebrow-badge peach"><i className="fa-solid fa-circle-question"></i> Common questions</span>
+            <span className="eyebrow-badge peach"><HelpCircle className="ico-svg" /> Common questions</span>
             <h2 className="nowrap-heading">Frequently Asked Questions</h2>
           </div>
           <div className="accordion reveal">
             {FAQS.map(([q, a], i) => (
               <div className={`acc-item${openFaq === i ? ' open' : ''}`} key={q}>
                 <button className="acc-head" onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
-                  <span>{q}</span><i className="fa-solid fa-plus"></i>
+                  <span>{q}</span><Plus className="ico-svg" />
                 </button>
                 <div className="acc-body" style={{ maxHeight: openFaq === i ? 200 : 0 }}>
                   <div className="acc-body-in">{a}</div>

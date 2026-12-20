@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Gift, Mail } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -109,7 +110,7 @@ export default function Signup() {
           <div className="reveal in" style={{ maxWidth: 460, margin: '0 auto', textAlign: 'center' }}>
             {!awaitingOtp ? (
               <>
-                <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><i className="fa-solid fa-gift"></i> Join OAA</span>
+                <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><Gift className="ico-svg" /> Join OAA</span>
                 <h1 className="nowrap-heading" style={{ marginTop: 18, fontSize: 'clamp(2rem,4vw,2.7rem)' }}>Create Your Account</h1>
                 <p style={{ margin: '12px 0 28px', color: 'var(--ink-soft)' }}>Order pouches, save your details and track every delivery.</p>
 
@@ -165,7 +166,7 @@ export default function Signup() {
               </>
             ) : (
               <>
-                <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><i className="fa-solid fa-envelope"></i> Check your inbox</span>
+                <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><Mail className="ico-svg" /> Check your inbox</span>
                 <h1 className="nowrap-heading" style={{ marginTop: 18, fontSize: 'clamp(2rem,4vw,2.7rem)' }}>Verify Your Email</h1>
                 <p style={{ margin: '12px 0 28px', color: 'var(--ink-soft)' }}>We sent a 6-digit code to <strong>{form.email}</strong>. Enter it below to finish creating your account.</p>
 

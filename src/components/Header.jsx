@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShoppingCart, User } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -32,7 +33,7 @@ export default function Header() {
           </nav>
           <div className="nav-actions">
             <Link className="icon-btn" to="/cart" aria-label="View cart">
-              <i className="fa-solid fa-cart-shopping"></i>
+              <ShoppingCart className="ico-svg" />
               <span className={`icon-badge${count > 0 ? ' show' : ''}`}>{count}</span>
             </Link>
             <div className={`account-menu${accountOpen ? ' open' : ''}`}>
@@ -40,7 +41,7 @@ export default function Header() {
                 type="button" className="icon-btn account-trigger" aria-label="Account"
                 onClick={() => setAccountOpen((v) => !v)}
               >
-                <i className="fa-regular fa-user"></i>
+                <User className="ico-svg" />
               </button>
               {accountOpen && (
                 <div className="account-panel">

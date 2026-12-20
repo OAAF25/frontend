@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
+import { CheckCircle2, AlertTriangle, Ban, Info } from 'lucide-react';
 import api from '../../../api/client';
 import Pagination from '../../../components/Pagination';
 
 const PER_PAGE = 15;
 
 const EVENT_META = {
-  login_success: { label: 'Login success', icon: 'fa-circle-check', color: 'var(--success)' },
-  login_failed: { label: 'Login failed', icon: 'fa-triangle-exclamation', color: 'var(--rose-dark)' },
-  rate_limited: { label: 'Rate limited', icon: 'fa-ban', color: '#8a3030' },
+  login_success: { label: 'Login success', icon: CheckCircle2, color: 'var(--success)' },
+  login_failed: { label: 'Login failed', icon: AlertTriangle, color: 'var(--rose-dark)' },
+  rate_limited: { label: 'Rate limited', icon: Ban, color: '#8a3030' },
 };
 
 /** Read-only view of security_events — failed/successful logins and rate-limit blocks, newest first. */
@@ -33,7 +34,8 @@ export default function SecurityPanel() {
       </p>
 
       {paged.map((e) => {
-        const meta = EVENT_META[e.event_type] || { label: e.event_type, icon: 'fa-circle-info', color: 'var(--ink-faint)' };
+        const meta = EVENT_META[e.event_type] || { label: e.event_type, icon: Info, color: 'var(--ink-faint)' };
+        const Icon = meta.icon;
         return (
           <div className="admin-item-row" key={e.id}>
             <div style={{
@@ -41,7 +43,7 @@ export default function SecurityPanel() {
               background: 'var(--cream-soft)', color: meta.color,
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.95rem',
             }}>
-              <i className={`fa-solid ${meta.icon}`}></i>
+              <Icon className="ico-svg" />
             </div>
             <div className="info">
               <strong>{meta.label}</strong>

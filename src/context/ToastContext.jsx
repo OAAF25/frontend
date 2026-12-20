@@ -1,6 +1,17 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { CheckCircle2, ShoppingCart, RotateCcw, Mail, Trash2 } from 'lucide-react';
 
 const ToastContext = createContext(null);
+
+// Callers pass a Font-Awesome-style slug (historical API, kept so call
+// sites didn't need to change) — mapped here to the matching lucide icon.
+const TOAST_ICONS = {
+  'fa-circle-check': CheckCircle2,
+  'fa-cart-shopping': ShoppingCart,
+  'fa-rotate-left': RotateCcw,
+  'fa-envelope': Mail,
+  'fa-trash': Trash2,
+};
 
 /** Same `.toast-wrap`/`.toast` markup/animation as the demo's showToast() in main.js. */
 export function ToastProvider({ children }) {
@@ -22,11 +33,14 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       <div className="toast-wrap">
-        {toasts.map((t) => (
-          <div className={`toast${t.out ? ' out' : ''}`} key={t.id}>
-            <i className={`fa-solid ${t.icon}`}></i> {t.message}
-          </div>
-        ))}
+        {toasts.map((t) => {
+          const Icon = TOAST_ICONS[t.icon] || CheckCircle2;
+          return (
+            <div className={`toast${t.out ? ' out' : ''}`} key={t.id}>
+              <Icon className="ico-svg" /> {t.message}
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

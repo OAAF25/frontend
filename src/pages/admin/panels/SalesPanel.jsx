@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Filter, Package, IndianRupee, BarChart3, Search, ChevronRight } from 'lucide-react';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
 import Pagination from '../../../components/Pagination';
@@ -29,25 +30,25 @@ export default function SalesPanel({ statRowRef }) {
       <div className="admin-panel-head">
         <h2>Sales</h2>
         <button className="admin-filter-btn" type="button" aria-label="Filter by date" onClick={() => setShowFilter(true)}>
-          <i className="fa-solid fa-filter"></i>
+          <Filter className="ico-svg" />
         </button>
       </div>
       <div className="admin-stat-row" ref={statRowRef}>
         <div className="admin-stat">
-          <div className="ico"><i className="fa-solid fa-box"></i></div>
+          <div className="ico"><Package className="ico-svg" /></div>
           <div><strong>{stats.orders}</strong><span>Orders in range</span></div>
         </div>
         <div className="admin-stat">
-          <div className="ico"><i className="fa-solid fa-indian-rupee-sign"></i></div>
+          <div className="ico"><IndianRupee className="ico-svg" /></div>
           <div><strong>₹{stats.revenue}</strong><span>Revenue in range</span></div>
         </div>
         <div className="admin-stat">
-          <div className="ico"><i className="fa-solid fa-chart-simple"></i></div>
+          <div className="ico"><BarChart3 className="ico-svg" /></div>
           <div><strong>₹{stats.average}</strong><span>Average order value</span></div>
         </div>
       </div>
       <div className="admin-search-box">
-        <i className="fa-solid fa-magnifying-glass"></i>
+        <Search className="ico-svg" />
         <input placeholder="Search by Order ID" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       <div className="sales-row-list">
@@ -59,7 +60,7 @@ export default function SalesPanel({ statRowRef }) {
               <span className="sms-meta">{new Date(o.placed_at).toLocaleDateString('en-IN')} · ₹{o.total_amount}</span>
             </div>
             <StatusBadge status={o.status} />
-            <i className="fa-solid fa-chevron-right sms-chevron"></i>
+            <ChevronRight className="ico-svg sms-chevron" />
           </div>
         ))}
         {!orders.length && (

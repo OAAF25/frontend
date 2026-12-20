@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Star, StarHalf, Check, ShoppingCart } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useQuickView } from '../context/QuickViewContext';
 import { useToast } from '../context/ToastContext';
@@ -7,9 +8,9 @@ function Stars({ rating }) {
   const full = Math.floor(rating);
   const half = rating - full >= 0.5;
   const stars = [];
-  for (let i = 0; i < full; i++) stars.push(<i key={`f${i}`} className="fa-solid fa-star"></i>);
-  if (half) stars.push(<i key="half" className="fa-solid fa-star-half-stroke"></i>);
-  for (let i = full + (half ? 1 : 0); i < 5; i++) stars.push(<i key={`e${i}`} className="fa-regular fa-star"></i>);
+  for (let i = 0; i < full; i++) stars.push(<Star key={`f${i}`} className="ico-svg" fill="currentColor" />);
+  if (half) stars.push(<StarHalf key="half" className="ico-svg" fill="currentColor" />);
+  for (let i = full + (half ? 1 : 0); i < 5; i++) stars.push(<Star key={`e${i}`} className="ico-svg" fill="none" />);
   return <>{stars}</>;
 }
 
@@ -54,7 +55,7 @@ export default function ProductCard({ product, index }) {
         </div>
         <div className="product-actions">
           <button className={`add-cart-btn add-cart-btn-full${added ? ' added' : ''}`} onClick={handleAddToCart}>
-            <i className={`fa-solid ${added ? 'fa-check' : 'fa-cart-plus'}`}></i> {added ? 'Added' : 'Add to Cart'}
+            {added ? <Check className="ico-svg" /> : <ShoppingCart className="ico-svg" />} {added ? 'Added' : 'Add to Cart'}
           </button>
         </div>
       </div>

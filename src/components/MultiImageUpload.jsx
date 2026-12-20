@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { X, Plus } from 'lucide-react';
 
 let uid = 0;
 
@@ -34,12 +35,12 @@ export default function MultiImageUpload({ items, onChange, label = 'Gallery Ima
           <div className="multi-image-item" key={it.id}>
             <img src={it.previewUrl || it.url} alt="" />
             <button type="button" className="multi-image-remove" onClick={() => remove(it.id)} aria-label="Remove image">
-              <i className="fa-solid fa-xmark"></i>
+              <X className="ico-svg" />
             </button>
           </div>
         ))}
         <button type="button" className="multi-image-add" onClick={() => inputRef.current?.click()}>
-          <i className="fa-solid fa-plus"></i>
+          <Plus className="ico-svg" />
         </button>
       </div>
       {items.some((it) => it.file) && (

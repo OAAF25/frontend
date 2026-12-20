@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Filter, Search, ChevronRight } from 'lucide-react';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
 import CustomSelect from '../../../components/CustomSelect';
@@ -31,12 +32,12 @@ export default function OrdersPanel() {
       <div className="admin-panel-head">
         <h2>Orders</h2>
         <button className="admin-filter-btn" type="button" aria-label="Filter orders" onClick={() => setShowFilter(true)}>
-          <i className="fa-solid fa-filter"></i>
+          <Filter className="ico-svg" />
         </button>
       </div>
 
       <div className="admin-search-box">
-        <i className="fa-solid fa-magnifying-glass"></i>
+        <Search className="ico-svg" />
         <input placeholder="Search by Order ID" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
@@ -49,7 +50,7 @@ export default function OrdersPanel() {
               <span className="sms-meta">{o.user_name} · {new Date(o.placed_at).toLocaleDateString('en-IN')} · ₹{o.total_amount}</span>
             </div>
             <StatusBadge status={o.status} />
-            <i className="fa-solid fa-chevron-right sms-chevron"></i>
+            <ChevronRight className="ico-svg sms-chevron" />
           </div>
         ))}
         {!orders.length && (

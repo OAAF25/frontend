@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SlidersHorizontal, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import api from '../api/client';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
@@ -136,7 +137,7 @@ export default function Shop() {
               ))}
             </div>
             <button type="button" className="shop-filter-trigger" onClick={() => setMobileFiltersOpen(true)}>
-              <i className="fa-solid fa-sliders"></i> Filters
+              <SlidersHorizontal className="ico-svg" /> Filters
               {activeFilterCount > 0 && <span className="shop-filter-count">{activeFilterCount}</span>}
             </button>
           </div>
@@ -186,7 +187,7 @@ export default function Shop() {
           {totalPages > 1 && (
             <div className="shop-pagination">
               <button type="button" className="pagination-btn" disabled={page <= 1} onClick={() => { setPage(page - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                <i className="fa-solid fa-chevron-left"></i>
+                <ChevronLeft className="ico-svg" />
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
                 <button key={n} type="button" className={`pagination-btn${n === page ? ' active' : ''}`} onClick={() => { setPage(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
@@ -194,7 +195,7 @@ export default function Shop() {
                 </button>
               ))}
               <button type="button" className="pagination-btn" disabled={page >= totalPages} onClick={() => { setPage(page + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                <i className="fa-solid fa-chevron-right"></i>
+                <ChevronRight className="ico-svg" />
               </button>
             </div>
           )}
@@ -207,7 +208,7 @@ export default function Shop() {
             <span className="eyebrow">Buying for a business?</span>
             <h2 className="h-sub">Need these in bulk for your brand?</h2>
             <p style={{ marginTop: 12, color: 'var(--ink-soft)' }}>Jewellery sellers, gifting businesses and event planners — get volume pricing starting at ₹12/pc with our live calculator.</p>
-            <Link to="/customize" className="btn btn-primary" style={{ marginTop: 20 }}>Open Bulk Calculator <i className="fa-solid fa-arrow-right"></i></Link>
+            <Link to="/customize" className="btn btn-primary" style={{ marginTop: 20 }}>Open Bulk Calculator <ArrowRight className="ico-svg" /></Link>
           </div>
           <div className="reveal" style={{ '--i': 1 }}>
             <span className="eyebrow">Can't decide?</span>

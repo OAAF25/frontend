@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ChevronRight, User, MapPin, ShoppingBag, CreditCard, Truck, Images, StickyNote } from 'lucide-react';
 import api from '../../../api/client';
 import StatusBadge from '../../../components/StatusBadge';
 import Pagination from '../../../components/Pagination';
@@ -79,7 +80,7 @@ export default function ReturnsPanel() {
               <span className="sms-meta">{r.type} · {r.order_code} · {r.customer_name}</span>
             </div>
             <StatusBadge status={r.status} />
-            <i className="fa-solid fa-chevron-right sms-chevron"></i>
+            <ChevronRight className="ico-svg sms-chevron" />
           </div>
         ))}
         {!requests.length && (
@@ -96,13 +97,13 @@ export default function ReturnsPanel() {
             <div className="bottom-sheet-scroll admin-drawer-body">
               <div className="drawer-row-top"><strong>{active.order_code}</strong><StatusBadge status={active.status} /></div>
 
-              <h4 className="sky"><i className="fa-solid fa-user"></i> Customer</h4>
+              <h4 className="sky"><User className="ico-svg" /> Customer</h4>
               <div className="field-list">
                 <div className="field-row"><span className="field-label">Name:</span> {active.customer_name}</div>
                 <div className="field-row"><span className="field-label">Email:</span> {active.customer_email}</div>
               </div>
 
-              <h4 className="lav"><i className="fa-solid fa-location-dot"></i> Pickup Address</h4>
+              <h4 className="lav"><MapPin className="ico-svg" /> Pickup Address</h4>
               <div className="field-list">
                 <div className="field-row"><span className="field-label">Name:</span> {active.address_name}</div>
                 <div className="field-row"><span className="field-label">Address:</span> {active.address_line}</div>
@@ -110,7 +111,7 @@ export default function ReturnsPanel() {
                 <div className="field-row"><span className="field-label">Phone:</span> {active.address_phone}</div>
               </div>
 
-              <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Item</h4>
+              <h4 className="peach"><ShoppingBag className="ico-svg" /> Item</h4>
               <div className="field-list">
                 <div className="field-row"><span className="field-label">Product:</span> {active.product_name} ×{active.qty}</div>
                 <div className="field-row"><span className="field-label">Reason:</span> {active.reason}</div>
@@ -131,7 +132,7 @@ export default function ReturnsPanel() {
 
               {active.payment_method === 'Razorpay' && active.type === 'Return' && (
                 <>
-                  <h4 className="mint"><i className="fa-solid fa-credit-card"></i> Refund</h4>
+                  <h4 className="mint"><CreditCard className="ico-svg" /> Refund</h4>
                   <div className="field-list">
                     <div className="field-row"><span className="field-label">Amount:</span> {fmt(active.unit_price * active.qty)}</div>
                     <div className="field-row"><span className="field-label">Status:</span> {active.refund_status}</div>
@@ -141,7 +142,7 @@ export default function ReturnsPanel() {
 
               {active.reverse_awb && (
                 <>
-                  <h4 className="lav"><i className="fa-solid fa-truck-fast"></i> Reverse Pickup</h4>
+                  <h4 className="lav"><Truck className="ico-svg" /> Reverse Pickup</h4>
                   <div className="field-list">
                     <div className="field-row"><span className="field-label">AWB:</span> {active.reverse_awb}</div>
                   </div>
@@ -150,7 +151,7 @@ export default function ReturnsPanel() {
 
               {!!active.photos?.length && (
                 <>
-                  <h4 className="sky"><i className="fa-solid fa-images"></i> Photos</h4>
+                  <h4 className="sky"><Images className="ico-svg" /> Photos</h4>
                   <div className="multi-image-grid">
                     {active.photos.map((url, i) => (
                       <a href={url} target="_blank" rel="noopener" key={i} className="multi-image-item">
@@ -161,7 +162,7 @@ export default function ReturnsPanel() {
                 </>
               )}
 
-              <h4 className="sky"><i className="fa-solid fa-note-sticky"></i> Admin Note</h4>
+              <h4 className="sky"><StickyNote className="ico-svg" /> Admin Note</h4>
               <textarea
                 rows={2} placeholder="Add a note (optional)" value={notes} onChange={(e) => setNotes(e.target.value)}
                 style={{ width: '100%' }}

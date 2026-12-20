@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Trash2, ShoppingCart } from 'lucide-react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import { useCart } from '../context/CartContext';
@@ -142,13 +143,13 @@ export default function Cart() {
                       </div>
                       <span className="cart-line-total">{fmt(l.price * l.qty)}</span>
                       <button type="button" className="admin-mini-btn" style={{ marginLeft: 10 }} onClick={() => removeFromCart(l.row_key)}>
-                        <i className="fa-solid fa-trash"></i>
+                        <Trash2 className="ico-svg" />
                       </button>
                     </div>
                   ))
                 ) : (
                   <div className="cart-empty">
-                    <i className="fa-solid fa-cart-shopping"></i>
+                    <ShoppingCart className="ico-svg" />
                     <p>Your cart is empty.</p>
                     <Link to="/shop" className="btn btn-primary" style={{ marginTop: 16 }}>Shop Pouches</Link>
                   </div>

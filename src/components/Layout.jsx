@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import AnnounceBar from './AnnounceBar';
 import Header from './Header';
 import Footer from './Footer';
@@ -133,7 +134,7 @@ export default function Layout({ children }) {
         style={{ display: showBackTop ? 'flex' : 'none' }}
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       >
-        <i className="fa-solid fa-arrow-up"></i>
+        <ArrowUp className="ico-svg" />
       </button>
       <a className="wa-float" href="https://wa.me/918882878046" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
         <WhatsAppIcon />

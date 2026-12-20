@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
+import { Star, Store, ShoppingBag, CheckCircle2, MessageCircle, PenTool } from 'lucide-react';
 import Layout from '../components/Layout';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import CustomSelect from '../components/CustomSelect';
 import useSEO from '../hooks/useSEO';
 
+// Amazon/Instagram are brand logos lucide-react doesn't provide, so those
+// two keep their Font-Awesome brand class instead of a lucide component.
 const PLATFORMS = [
-  ['platform-meesho', 'fa-solid fa-bag-shopping', 'Meesho', 'Find our pouches on Meesho'],
-  ['platform-flipkart', 'fa-solid fa-store', 'Flipkart', 'Find our pouches on Flipkart'],
-  ['platform-amazon', 'fa-brands fa-amazon', 'Amazon', 'Find our pouches on Amazon'],
-  ['platform-instagram', 'fa-brands fa-instagram', 'Instagram', 'Follow for new designs & restocks'],
+  ['platform-meesho', ShoppingBag, null, 'Meesho', 'Find our pouches on Meesho'],
+  ['platform-flipkart', Store, null, 'Flipkart', 'Find our pouches on Flipkart'],
+  ['platform-amazon', null, 'fa-brands fa-amazon', 'Amazon', 'Find our pouches on Amazon'],
+  ['platform-instagram', null, 'fa-brands fa-instagram', 'Instagram', 'Follow for new designs & restocks'],
 ];
 
 const PRODUCT_OPTIONS = [
@@ -26,7 +29,7 @@ function Stars({ rating }) {
   return (
     <div className="stars">
       {Array.from({ length: 5 }).map((_, i) => (
-        <i key={i} className={`fa-${i < rating ? 'solid' : 'regular'} fa-star`}></i>
+        <Star key={i} className="ico-svg" fill={i < rating ? 'currentColor' : 'none'} />
       ))}
     </div>
   );
@@ -70,14 +73,14 @@ export default function Reviews() {
       <section className="section-pad-sm">
         <div className="container">
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            <span className="eyebrow-badge lav"><i className="fa-solid fa-store"></i> Shop OAA anywhere</span>
+            <span className="eyebrow-badge lav"><Store className="ico-svg" /> Shop OAA anywhere</span>
             <h2 className="nowrap-heading">Also Find Us On</h2>
             <p>We're growing across platforms — follow or shop with us wherever you prefer.</p>
           </div>
           <div className="platform-grid">
-            {PLATFORMS.map(([cls, icon, title, text], i) => (
+            {PLATFORMS.map(([cls, Icon, brandClass, title, text], i) => (
               <a className={`platform-card ${cls} reveal`} style={{ '--i': i }} href="#" title={`${title} store link coming soon`} key={cls}>
-                <div className="ico"><i className={icon}></i></div>
+                <div className="ico">{Icon ? <Icon className="ico-svg" /> : <i className={brandClass}></i>}</div>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </a>
@@ -97,7 +100,7 @@ export default function Reviews() {
               <div className="review-card reveal in" key={r.id}>
                 <div className="top">
                   <Stars rating={r.rating} />
-                  {!!r.is_verified && <span className="verified"><i className="fa-solid fa-circle-check"></i> Verified</span>}
+                  {!!r.is_verified && <span className="verified"><CheckCircle2 className="ico-svg" /> Verified</span>}
                 </div>
                 <p className="text">{r.review_text}</p>
                 <div className="bywho">
@@ -108,7 +111,7 @@ export default function Reviews() {
             ))}
             {!filtered.length && (
               <div className="empty-state" style={{ gridColumn: '1/-1' }}>
-                <i className="fa-regular fa-comment-dots"></i>
+                <MessageCircle className="ico-svg" />
                 <p>No reviews with this rating yet.</p>
               </div>
             )}
@@ -119,7 +122,7 @@ export default function Reviews() {
       <section className="section-pad bg-cream-soft">
         <div className="container">
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            <span className="eyebrow-badge peach"><i className="fa-solid fa-pen-nib"></i> Your turn</span>
+            <span className="eyebrow-badge peach"><PenTool className="ico-svg" /> Your turn</span>
             <h2 className="nowrap-heading">Leave a Review</h2>
             <p>Tell other customers how your OAA pouch is holding up.</p>
           </div>
@@ -129,12 +132,13 @@ export default function Reviews() {
                 <label>Your Rating *</label>
                 <div className="star-picker">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <i
+                    <Star
                       key={i}
-                      className={i < form.rating ? 'fa-solid fa-star active' : 'fa-solid fa-star'}
+                      className={i < form.rating ? 'ico-svg active' : 'ico-svg'}
+                      fill={i < form.rating ? 'currentColor' : 'none'}
                       onClick={() => setForm({ ...form, rating: i + 1 })}
                       style={{ cursor: 'pointer' }}
-                    ></i>
+                    />
                   ))}
                 </div>
               </div>

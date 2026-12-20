@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Image as ImageIcon } from 'lucide-react';
 
 /**
  * Admin image picker. Picking a file does NOT upload it — it only creates
@@ -33,7 +34,7 @@ export default function ImageUpload({ value, onFileSelect, onRemove, label = 'Im
     <div className="image-upload full">
       <div className="image-upload-row">
         <button type="button" className="image-upload-preview" onClick={() => inputRef.current?.click()} aria-label={`Choose ${label}`}>
-          {displayUrl ? <img src={displayUrl} alt="" /> : <i className="fa-solid fa-image"></i>}
+          {displayUrl ? <img src={displayUrl} alt="" /> : <ImageIcon className="ico-svg" />}
         </button>
         <div className="image-upload-info">
           <button type="button" className="admin-mini-btn" onClick={() => inputRef.current?.click()}>

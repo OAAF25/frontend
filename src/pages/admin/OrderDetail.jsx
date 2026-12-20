@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
+import {
+  ArrowLeft, Clock, User, MapPin, CreditCard, ShoppingBag, RotateCcw, Pencil,
+  Download, Truck, CheckCircle2, ListChecks,
+} from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -156,7 +160,7 @@ export default function OrderDetail() {
   return (
     <div className="order-detail-page">
       <div className="order-detail-topbar">
-        <Link to={backTo} className="order-detail-back"><i className="fa-solid fa-arrow-left"></i> Back to Previous Page</Link>
+        <Link to={backTo} className="order-detail-back"><ArrowLeft className="ico-svg" /> Back to Previous Page</Link>
       </div>
 
       {!order && <div className="order-detail-card"><p>Loading order…</p></div>}
@@ -165,17 +169,17 @@ export default function OrderDetail() {
         <div className="order-detail-card">
           <div className="drawer-head-banner">
             <div className="drawer-row-top"><strong>{order.order_code}</strong><StatusBadge status={order.status} /></div>
-            <p className="drawer-sub"><i className="fa-solid fa-clock"></i> {new Date(order.placed_at).toLocaleString('en-IN')}</p>
+            <p className="drawer-sub"><Clock className="ico-svg" /> {new Date(order.placed_at).toLocaleString('en-IN')}</p>
           </div>
 
           <div className="admin-drawer-body">
-            <h4 className="sky"><i className="fa-solid fa-user"></i> Customer</h4>
+            <h4 className="sky"><User className="ico-svg" /> Customer</h4>
             <div className="field-list">
               <div className="field-row"><span className="field-label">Name:</span> {order.user_name}</div>
               {order.user_email && <div className="field-row"><span className="field-label">Email:</span> {order.user_email}</div>}
             </div>
 
-            <h4 className="lav"><i className="fa-solid fa-location-dot"></i> Delivery Address</h4>
+            <h4 className="lav"><MapPin className="ico-svg" /> Delivery Address</h4>
             <div className="field-list">
               <div className="field-row"><span className="field-label">Name:</span> {order.address_name}</div>
               <div className="field-row"><span className="field-label">Address:</span> {order.address_line}</div>
@@ -183,7 +187,7 @@ export default function OrderDetail() {
               <div className="field-row"><span className="field-label">Phone:</span> {order.address_phone}</div>
             </div>
 
-            <h4 className="mint"><i className="fa-solid fa-credit-card"></i> Payment</h4>
+            <h4 className="mint"><CreditCard className="ico-svg" /> Payment</h4>
             <div className="field-list">
               <div className="field-row"><span className="field-label">Method:</span> {order.payment_method || '—'}</div>
               {order.razorpay_payment_id && (
@@ -207,11 +211,11 @@ export default function OrderDetail() {
               )}
             </div>
 
-            <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Items</h4>
+            <h4 className="peach"><ShoppingBag className="ico-svg" /> Items</h4>
             <div className="drawer-items">
               {order.items.map((it) => (
                 <div className="drawer-item-row" key={it.id}>
-                  <span className="drawer-item-ico"><i className="fa-solid fa-bag-shopping"></i></span>
+                  <span className="drawer-item-ico"><ShoppingBag className="ico-svg" /></span>
                   <span className="name">{it.product_name} ×{it.qty}</span>
                   <span className="amt">{fmt(it.line_total)}</span>
                 </div>
@@ -221,7 +225,7 @@ export default function OrderDetail() {
 
             {!!returnRequests.length && (
               <>
-                <h4 className="lav"><i className="fa-solid fa-rotate-left"></i> Returns & Exchanges</h4>
+                <h4 className="lav"><RotateCcw className="ico-svg" /> Returns & Exchanges</h4>
                 {returnRequests.map((r) => (
                   <div className="admin-item-row" key={r.id} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
@@ -274,7 +278,7 @@ export default function OrderDetail() {
                         </>
                       ) : (
                         <button className="admin-mini-btn" onClick={() => { setReturnOpenId(r.id); setReturnNotes(r.admin_notes || ''); }}>
-                          <i className="fa-solid fa-pen"></i> Manage
+                          <Pencil className="ico-svg" /> Manage
                         </button>
                       )}
                     </div>
@@ -284,12 +288,12 @@ export default function OrderDetail() {
             )}
 
             <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>
-              <i className="fa-solid fa-download"></i> Download Invoice
+              <Download className="ico-svg" /> Download Invoice
             </button>
 
             {DELHIVERY_ENABLED && (
               <>
-                <h4 className="sky"><i className="fa-solid fa-truck-fast"></i> Delivery Tracking</h4>
+                <h4 className="sky"><Truck className="ico-svg" /> Delivery Tracking</h4>
                 {order.delhivery_awb ? (
                   <div className="delivery-track-box">
                     <div className="delivery-awb-row">
@@ -306,7 +310,7 @@ export default function OrderDetail() {
                         {tracking.data && (
                           <>
                             <div className="delivery-timeline-status">
-                              <i className="fa-solid fa-circle-check"></i> {tracking.data.delivery_status || '—'}
+                              <CheckCircle2 className="ico-svg" /> {tracking.data.delivery_status || '—'}
                             </div>
                             {(tracking.data.transit_history || []).slice().reverse().map((h, i) => (
                               <div className="delivery-event" key={i}>
@@ -331,7 +335,7 @@ export default function OrderDetail() {
               </>
             )}
 
-            <h4 className="peach"><i className="fa-solid fa-list-check"></i> Update Status</h4>
+            <h4 className="peach"><ListChecks className="ico-svg" /> Update Status</h4>
             {order.status === 'Cancelled' ? (
               order.refund_id ? (
                 <p style={{ color: 'var(--ink-faint)' }}>This order was already refunded and can't be restored. Place a new order instead.</p>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Search, Package, ChevronRight } from 'lucide-react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
@@ -39,7 +40,7 @@ export default function Orders() {
         <div className="container" style={{ maxWidth: 680 }}>
           {user && !!orders.length && (
             <div className="admin-search-box" style={{ marginBottom: 20 }}>
-              <i className="fa-solid fa-magnifying-glass"></i>
+              <Search className="ico-svg" />
               <input placeholder="Search by Order ID" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
           )}
@@ -55,7 +56,7 @@ export default function Orders() {
 
           {user && !orders.length && (
             <div className="cart-empty">
-              <i className="fa-solid fa-box"></i>
+              <Package className="ico-svg" />
               <p>No orders yet.</p>
               <Link to="/shop" className="btn btn-primary" style={{ marginTop: 16 }}>Shop Pouches</Link>
             </div>
@@ -78,7 +79,7 @@ export default function Orders() {
                       </span>
                     </div>
                     <StatusBadge status={o.status} />
-                    <i className="fa-solid fa-chevron-right sms-chevron"></i>
+                    <ChevronRight className="ico-svg sms-chevron" />
                   </div>
                 ))}
               </div>

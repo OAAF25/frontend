@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { X, Plus } from 'lucide-react';
 import api from '../api/client';
 import CustomSelect from './CustomSelect';
 
@@ -119,13 +120,13 @@ export default function ReturnRequestForm({ item, orderCode, onDone, onCancel })
             <div className="multi-image-item" key={p.id}>
               <img src={p.previewUrl} alt="" />
               <button type="button" className="multi-image-remove" onClick={() => removePhoto(p.id)} aria-label="Remove photo">
-                <i className="fa-solid fa-xmark"></i>
+                <X className="ico-svg" />
               </button>
             </div>
           ))}
           {photos.length < 5 && (
             <button type="button" className="multi-image-add" onClick={() => inputRef.current?.click()}>
-              <i className="fa-solid fa-plus"></i>
+              <Plus className="ico-svg" />
             </button>
           )}
         </div>

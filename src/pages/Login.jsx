@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Heart, FlaskConical, ShieldCheck } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import useSEO from '../hooks/useSEO';
@@ -53,7 +54,7 @@ export default function Login() {
             <Link to="/">Home</Link><span>/</span><span>Log In</span>
           </div>
           <div className="reveal in" style={{ maxWidth: 460, margin: '0 auto', textAlign: 'center' }}>
-            <span className="eyebrow-badge sky" style={{ justifyContent: 'center' }}><i className="fa-solid fa-heart"></i> Welcome back</span>
+            <span className="eyebrow-badge sky" style={{ justifyContent: 'center' }}><Heart className="ico-svg" /> Welcome back</span>
             <h1 className="nowrap-heading" style={{ marginTop: 18, fontSize: 'clamp(2rem,4vw,2.7rem)' }}>Log In</h1>
             <p style={{ margin: '12px 0 28px', color: 'var(--ink-soft)' }}>Track your orders and check out faster.</p>
 
@@ -78,9 +79,9 @@ export default function Login() {
             </div>
 
             <div className="auth-demo-box" style={{ marginTop: 20, textAlign: 'left' }}>
-              <span className="auth-demo-label"><i className="fa-solid fa-flask"></i> Demo admin login</span>
+              <span className="auth-demo-label"><FlaskConical className="ico-svg" /> Demo admin login</span>
               <div className="row" style={{ marginBottom: 0 }}>
-                <span><i className="fa-solid fa-user-shield"></i>&nbsp; Admin</span>
+                <span><ShieldCheck className="ico-svg" />&nbsp; Admin</span>
                 <strong>admin@oneaboveall.com / ChangeMe123!</strong>
               </div>
             </div>

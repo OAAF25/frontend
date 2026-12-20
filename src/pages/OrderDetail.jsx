@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Clock, Route, CalendarCheck, Key, MapPin, CreditCard, ShoppingBag, RotateCcw, Download, X } from 'lucide-react';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
 import OrderStepper from '../components/OrderStepper';
@@ -70,7 +71,7 @@ export default function OrderDetail() {
     <Layout>
       <div className="order-detail-page" style={{ background: 'transparent', minHeight: 0, paddingTop: 36, paddingBottom: 180 }}>
         <div className="order-detail-topbar">
-          <Link to="/orders" className="order-detail-back"><i className="fa-solid fa-arrow-left"></i> Back to My Orders</Link>
+          <Link to="/orders" className="order-detail-back"><ArrowLeft className="ico-svg" /> Back to My Orders</Link>
         </div>
 
         {!user && (
@@ -89,16 +90,16 @@ export default function OrderDetail() {
           <div className="order-detail-card">
             <div className="drawer-head-banner">
               <div className="drawer-row-top"><strong>{order.order_code}</strong><StatusBadge status={order.status} /></div>
-              <p className="drawer-sub"><i className="fa-solid fa-clock"></i> Placed {new Date(order.placed_at).toLocaleString('en-IN')}</p>
+              <p className="drawer-sub"><Clock className="ico-svg" /> Placed {new Date(order.placed_at).toLocaleString('en-IN')}</p>
             </div>
 
             <div className="admin-drawer-body">
-              <h4 className="sky"><i className="fa-solid fa-route"></i> Order Status</h4>
+              <h4 className="sky"><Route className="ico-svg" /> Order Status</h4>
               <OrderStepper status={order.status} />
 
               {order.status === 'Delivered' && order.delivered_at && (
                 <p style={{ marginTop: 10, fontSize: '0.84rem', color: 'var(--ink-soft)' }}>
-                  <i className="fa-solid fa-calendar-check"></i> Delivered on {new Date(order.delivered_at).toLocaleString('en-IN')}
+                  <CalendarCheck className="ico-svg" /> Delivered on {new Date(order.delivered_at).toLocaleString('en-IN')}
                   {order.return_window_open
                     ? <> — return/exchange window open until {new Date(new Date(order.delivered_at).getTime() + 7 * 86400000).toLocaleDateString('en-IN')}</>
                     : <> — return/exchange window has closed</>}
@@ -107,11 +108,11 @@ export default function OrderDetail() {
 
               {order.status === 'Out for Delivery' && order.delivery_otp && (
                 <div className="otp-box" style={{ marginTop: 16 }}>
-                  <i className="fa-solid fa-key"></i> <span>Share this OTP with the delivery person:</span> <strong>{order.delivery_otp}</strong>
+                  <Key className="ico-svg" /> <span>Share this OTP with the delivery person:</span> <strong>{order.delivery_otp}</strong>
                 </div>
               )}
 
-              <h4 className="lav"><i className="fa-solid fa-location-dot"></i> Delivery Address</h4>
+              <h4 className="lav"><MapPin className="ico-svg" /> Delivery Address</h4>
               <div className="field-list">
                 <div className="field-row"><span className="field-label">Name:</span> {order.address_name}</div>
                 <div className="field-row"><span className="field-label">Address:</span> {order.address_line}</div>
@@ -119,7 +120,7 @@ export default function OrderDetail() {
                 <div className="field-row"><span className="field-label">Phone:</span> {order.address_phone}</div>
               </div>
 
-              <h4 className="mint"><i className="fa-solid fa-credit-card"></i> Payment</h4>
+              <h4 className="mint"><CreditCard className="ico-svg" /> Payment</h4>
               <div className="field-list">
                 <div className="field-row"><span className="field-label">Method:</span> {order.payment_method || '—'}</div>
                 {order.razorpay_payment_id && (
@@ -130,14 +131,14 @@ export default function OrderDetail() {
                 )}
               </div>
 
-              <h4 className="peach"><i className="fa-solid fa-bag-shopping"></i> Items</h4>
+              <h4 className="peach"><ShoppingBag className="ico-svg" /> Items</h4>
               <div className="drawer-items">
                 {order.items.map((it) => {
                   const req = returnRequestFor(it.id);
                   const blocking = blockingReturnRequestFor(it.id);
                   return (
                     <div className="drawer-item-row" key={it.id} style={{ flexWrap: 'wrap' }}>
-                      <span className="drawer-item-ico"><i className="fa-solid fa-bag-shopping"></i></span>
+                      <span className="drawer-item-ico"><ShoppingBag className="ico-svg" /></span>
                       <span className="name">{it.product_name} ×{it.qty}</span>
                       <span className="amt">{fmt(it.line_total)}</span>
                       {order.status === 'Delivered' && req && (
@@ -148,7 +149,7 @@ export default function OrderDetail() {
                       {order.status === 'Delivered' && !blocking && (
                         order.return_window_open ? (
                           <button type="button" className="admin-mini-btn" style={{ width: '100%', marginTop: 6 }} onClick={() => setReturnItem(it)}>
-                            <i className="fa-solid fa-rotate-left"></i> {req ? 'Request Again' : 'Return / Exchange'}
+                            <RotateCcw className="ico-svg" /> {req ? 'Request Again' : 'Return / Exchange'}
                           </button>
                         ) : (
                           <span style={{ width: '100%', marginTop: 6, fontSize: '0.78rem', color: 'var(--ink-faint)' }}>
@@ -163,12 +164,12 @@ export default function OrderDetail() {
               <div className="drawer-row-total"><span>Total</span><strong>{fmt(order.total_amount)}</strong></div>
 
               <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>
-                <i className="fa-solid fa-download"></i> Download Invoice
+                <Download className="ico-svg" /> Download Invoice
               </button>
 
               {CANCELLABLE_STATUSES.includes(order.status) && (
                 <button className="btn btn-outline btn-block" style={{ marginTop: 10 }} type="button" onClick={() => setConfirmCancel(true)}>
-                  <i className="fa-solid fa-xmark"></i> Cancel Order
+                  <X className="ico-svg" /> Cancel Order
                 </button>
               )}
 

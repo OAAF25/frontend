@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { Star, StarHalf, RotateCcw, Minus, Plus, ShoppingCart } from 'lucide-react';
 import api from '../api/client';
 import Layout from '../components/Layout';
 import { useCart } from '../context/CartContext';
@@ -15,9 +16,9 @@ function Stars({ rating }) {
   const full = Math.floor(rating);
   const half = rating - full >= 0.5;
   const stars = [];
-  for (let i = 0; i < full; i++) stars.push(<i key={`f${i}`} className="fa-solid fa-star"></i>);
-  if (half) stars.push(<i key="half" className="fa-solid fa-star-half-stroke"></i>);
-  for (let i = full + (half ? 1 : 0); i < 5; i++) stars.push(<i key={`e${i}`} className="fa-regular fa-star"></i>);
+  for (let i = 0; i < full; i++) stars.push(<Star key={`f${i}`} className="ico-svg" fill="currentColor" />);
+  if (half) stars.push(<StarHalf key="half" className="ico-svg" fill="currentColor" />);
+  for (let i = full + (half ? 1 : 0); i < 5; i++) stars.push(<Star key={`e${i}`} className="ico-svg" fill="none" />);
   return <>{stars}</>;
 }
 
@@ -97,18 +98,18 @@ export default function ProductDetail() {
           </div>
           {product.bulk_price && <p className="product-bulk">from ₹{Number(product.bulk_price).toLocaleString('en-IN')} in bulk</p>}
           <div className="policy-note">
-            <i className="fa-solid fa-rotate-left"></i>
+            <RotateCcw className="ico-svg" />
             <span>7-day return &amp; exchange on damaged, defective or incorrect items. <Link to="/return-policy">See full policy</Link></span>
           </div>
           <div className="modal-qty">
             <div className="qty-stepper">
-              <button onClick={() => setQty((q) => Math.max(1, q - 1))}><i className="fa-solid fa-minus"></i></button>
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus className="ico-svg" /></button>
               <input type="number" value={qty} min={1} readOnly />
-              <button onClick={() => setQty((q) => q + 1)}><i className="fa-solid fa-plus"></i></button>
+              <button onClick={() => setQty((q) => q + 1)}><Plus className="ico-svg" /></button>
             </div>
           </div>
           <button className="btn btn-primary btn-block" onClick={() => addToCart({ ...product, size }, qty)}>
-            <i className="fa-solid fa-cart-plus"></i> Add to Cart
+            <ShoppingCart className="ico-svg" /> Add to Cart
           </button>
         </div>
       </section>

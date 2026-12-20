@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import api from '../../../api/client';
 import Pagination from '../../../components/Pagination';
 import { useToast } from '../../../context/ToastContext';
@@ -54,7 +55,7 @@ export default function FeaturedPanel() {
       <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', marginBottom: 16 }}>Tick the products you want on the homepage "Loved by you" row, and set a priority number (lower shows first).</p>
 
       <div className="admin-search-box">
-        <i className="fa-solid fa-magnifying-glass"></i>
+        <Search className="ico-svg" />
         <input placeholder="Search products" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
       </div>
 

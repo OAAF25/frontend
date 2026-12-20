@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import api from '../../../api/client';
 import CustomSelect from '../../../components/CustomSelect';
 import BottomSheet from '../../../components/BottomSheet';
@@ -145,7 +146,7 @@ export default function ContentPanel({ section }) {
 
       {meta.hasSearch && (
         <div className="admin-search-box">
-          <i className="fa-solid fa-magnifying-glass"></i>
+          <Search className="ico-svg" />
           <input placeholder={`Search ${section}`} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       )}

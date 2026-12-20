@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { X } from 'lucide-react';
 import useScrollLock from '../hooks/useScrollLock';
 
 /**
@@ -25,7 +26,7 @@ export default function BottomSheet({ open, onClose, title, children }) {
           <div className="bottom-sheet-head">
             <h3>{title}</h3>
             <button type="button" className="modal-close" style={{ position: 'static' }} aria-label="Close" onClick={onClose}>
-              <i className="fa-solid fa-xmark"></i>
+              <X className="ico-svg" />
             </button>
           </div>
         )}

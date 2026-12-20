@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 /**
  * Drop-in replacement for a native `<select>` — browsers won't let CSS
@@ -31,7 +32,7 @@ export default function CustomSelect({ value, onChange, options, ariaLabel, bloc
     <div className={`cs-wrap${block ? ' cs-block' : ''}${open ? ' open' : ''}`} ref={wrapRef}>
       <button type="button" className={`cs-trigger ${className}`} aria-label={ariaLabel} onClick={() => setOpen((o) => !o)}>
         <span className="cs-trigger-label">{current ? current[1] : ''}</span>
-        <i className="fa-solid fa-chevron-down"></i>
+        <ChevronDown className="ico-svg" />
       </button>
       <div className="cs-panel" role="listbox">
         {options.map(([v, label]) => (

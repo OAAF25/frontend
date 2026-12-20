@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Sprout, Compass, Heart, GitCommitHorizontal, Star, HeartHandshake, Sparkles, UserCheck, MessagesSquare, Tags } from 'lucide-react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import AnimatedCounter from '../components/AnimatedCounter';
@@ -13,10 +14,10 @@ const TIMELINE = [
 ];
 
 const VALUES = [
-  ['fa-hand-sparkles', 'Handmade With Care', 'Every single pouch is made, checked and packed by hand — never a factory line.'],
-  ['fa-user-check', 'Self-Managed, Authentic', 'From sourcing to shipping, one person stands behind every order — nothing outsourced.'],
-  ['fa-comments', 'Customer-First', 'Real conversations over DM, honest answers, and customization built around what you actually need.'],
-  ['fa-tags', 'Affordable Premium', 'Premium materials and finish, priced to stay accessible — not just for a few.'],
+  [Sparkles, 'Handmade With Care', 'Every single pouch is made, checked and packed by hand — never a factory line.'],
+  [UserCheck, 'Self-Managed, Authentic', 'From sourcing to shipping, one person stands behind every order — nothing outsourced.'],
+  [MessagesSquare, 'Customer-First', 'Real conversations over DM, honest answers, and customization built around what you actually need.'],
+  [Tags, 'Affordable Premium', 'Premium materials and finish, priced to stay accessible — not just for a few.'],
 ];
 
 const COUNTERS = [
@@ -42,17 +43,17 @@ export default function About() {
       <section className="section-pad-sm">
         <div className="container">
           <div className="intro-block reveal" style={{ position: 'relative' }}>
-            <span className="eyebrow-badge lav" style={{ margin: '0 auto' }}><i className="fa-solid fa-seedling"></i> Who we are</span>
+            <span className="eyebrow-badge lav" style={{ margin: '0 auto' }}><Sprout className="ico-svg" /> Who we are</span>
             <h2 className="nowrap-heading" style={{ marginTop: 16 }}>A growing lifestyle brand, built from scratch</h2>
             <p className="intro-lede">ONE ABOVE ALL (OAA) is a small business and a growing lifestyle brand, started with the idea of creating useful, stylish and affordable everyday products — especially ones that can be customized and used for gifting, organization and daily essentials.</p>
             <div className="intro-grid">
               <div className="intro-card">
-                <div className="ico"><i className="fa-solid fa-compass"></i></div>
+                <div className="ico"><Compass className="ico-svg" /></div>
                 <h3>Where we are now</h3>
                 <p>The focus is on mini pouches, customized pouches and everyday utility products, while gradually expanding into other lifestyle and fashion-related products — with mini bags and clothing already on the horizon.</p>
               </div>
               <div className="intro-card">
-                <div className="ico"><i className="fa-solid fa-heart"></i></div>
+                <div className="ico"><Heart className="ico-svg" /></div>
                 <h3>How it's run</h3>
                 <p>Product sourcing, customization, packaging, listings, customer handling, marketing and order preparation — all managed by one person, with the goal of becoming a strong, recognizable premium lifestyle brand.</p>
               </div>
@@ -65,7 +66,7 @@ export default function About() {
       <section className="section-pad bg-cream-soft">
         <div className="container" style={{ maxWidth: 760 }}>
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            <span className="eyebrow-badge gold"><i className="fa-solid fa-timeline"></i> Our journey</span>
+            <span className="eyebrow-badge gold"><GitCommitHorizontal className="ico-svg" /> Our journey</span>
             <h2 className="nowrap-heading">From nothing to everything</h2>
           </div>
           <div className="timeline reveal">
@@ -84,13 +85,13 @@ export default function About() {
       <section className="section-pad">
         <div className="container">
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            <span className="eyebrow-badge sky"><i className="fa-solid fa-star"></i> What we stand for</span>
+            <span className="eyebrow-badge sky"><Star className="ico-svg" /> What we stand for</span>
             <h2 className="nowrap-heading">Our values</h2>
           </div>
           <div className="value-grid">
-            {VALUES.map(([icon, title, text], i) => (
+            {VALUES.map(([Icon, title, text], i) => (
               <div className="value-card reveal" style={{ '--i': i }} key={title}>
-                <div className="ico"><i className={`fa-solid ${icon}`}></i></div>
+                <div className="ico"><Icon className="ico-svg" /></div>
                 <div><h3>{title}</h3><p>{text}</p></div>
               </div>
             ))}
@@ -114,7 +115,7 @@ export default function About() {
       {/* CLOSING */}
       <section className="section-pad text-center">
         <div className="container reveal">
-          <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><i className="fa-solid fa-hand-holding-heart"></i> Join the journey</span>
+          <span className="eyebrow-badge peach" style={{ justifyContent: 'center' }}><HeartHandshake className="ico-svg" /> Join the journey</span>
           <h2 className="nowrap-heading" style={{ marginTop: 14 }}>Be part of OAA's story from the start</h2>
           <p style={{ maxWidth: 520, margin: '16px auto 0', color: 'var(--ink-soft)' }}>Every order helps a small, independent brand grow a little more. Thank you for being here.</p>
           <div className="hero-actions" style={{ justifyContent: 'center', marginTop: 30 }}>

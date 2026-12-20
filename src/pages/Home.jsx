@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  HeartHandshake, ArrowRight, SwatchBook, Droplet, Heart, Sparkles, Gift, Paintbrush,
+  Sprout, Scissors, Smile, CheckCircle2, Camera, RotateCcw,
+} from 'lucide-react';
 import api from '../api/client';
 import Layout from '../components/Layout';
 import ProductCard from '../components/ProductCard';
@@ -37,11 +41,11 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy reveal">
-            <span className="eyebrow-badge"><i className="fa-solid fa-hand-holding-heart"></i> Welcome to One Above All</span>
+            <span className="eyebrow-badge"><HeartHandshake className="ico-svg" /> Welcome to One Above All</span>
             <h1>Small pouches.<br /><em>Big character.</em></h1>
             <p>ONE ABOVE ALL crafts mini keychain pouches and premium leather pouches for your coins, jewellery, earbuds and everyday little things — designed, packed and shipped with care by one woman, one stitch at a time.</p>
             <div className="hero-actions">
-              <Link to="/shop" className="btn btn-primary">Shop Mini Pouches <i className="fa-solid fa-arrow-right"></i></Link>
+              <Link to="/shop" className="btn btn-primary">Shop Mini Pouches <ArrowRight className="ico-svg" /></Link>
               <Link to="/customize" className="btn btn-outline">Get Bulk Pricing</Link>
             </div>
             <div className="hero-stats">
@@ -54,15 +58,15 @@ export default function Home() {
             <HeroSlider />
             <div className="hero-badge-stack">
               <div className="hero-chip">
-                <i className="fa-solid fa-palette"></i>
-                <div><strong>7+ Colours</strong><span>Pick your favourite</span></div>
+                <SwatchBook className="ico-svg" />
+                <div><strong>Every Shade</strong><span>Pick your favourite</span></div>
               </div>
               <div className="hero-chip">
-                <i className="fa-solid fa-droplet"></i>
+                <Droplet className="ico-svg" />
                 <div><strong>Waterproof</strong><span>Wipes clean in seconds</span></div>
               </div>
               <div className="hero-chip">
-                <i className="fa-solid fa-heart"></i>
+                <Heart className="ico-svg" />
                 <div><strong>300+ Customers</strong><span>Loved across India</span></div>
               </div>
             </div>
@@ -148,13 +152,13 @@ export default function Home() {
           </div>
           <div className="feature-strip">
             {[
-              ['fa-hand-sparkles', 'Handmade With Care', 'Every pouch is cut, stitched and packed by hand in small batches — not mass-produced.'],
-              ['fa-droplet', 'Waterproof & Wipeable', 'Premium PU leather and brocade fabric that cleans up with a simple wipe — no stains, no fuss.'],
-              ['fa-gift', 'Perfect for Gifting', 'Beautiful out of the box — loved for weddings, Diwali hampers and jewellery packaging.'],
-              ['fa-paintbrush', 'Fully Customizable', 'Pick your colours, add a monogram, or request a fully custom design — just DM your idea.'],
-            ].map(([icon, title, text], i) => (
+              [Sparkles, 'Handmade With Care', 'Every pouch is cut, stitched and packed by hand in small batches — not mass-produced.'],
+              [Droplet, 'Waterproof & Wipeable', 'Premium PU leather and brocade fabric that cleans up with a simple wipe — no stains, no fuss.'],
+              [Gift, 'Perfect for Gifting', 'Beautiful out of the box — loved for weddings, Diwali hampers and jewellery packaging.'],
+              [Paintbrush, 'Fully Customizable', 'Pick your colours, add a monogram, or request a fully custom design — just DM your idea.'],
+            ].map(([Icon, title, text], i) => (
               <div className="feature-box reveal" style={{ '--i': i }} key={title}>
-                <div className="ico"><i className={`fa-solid ${icon}`}></i></div>
+                <div className="ico"><Icon className="ico-svg" /></div>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>
@@ -167,26 +171,26 @@ export default function Home() {
       <section className="section-pad journey-section" style={{ paddingTop: 36 }}>
         <div className="container">
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto', maxWidth: 680 }}>
-            <span className="eyebrow-badge gold"><i className="fa-solid fa-seedling"></i> Our journey</span>
+            <span className="eyebrow-badge gold"><Sprout className="ico-svg" /> Our journey</span>
             <h2 className="nowrap-heading">Growing, one pouch at a time</h2>
             <p>From a small idea to a brand customers keep coming back to — here's where we stand today.</p>
           </div>
 
           <div className="journey-stats">
             <div className="journey-stat reveal" style={{ '--i': 0 }}>
-              <div className="ico"><i className="fa-solid fa-bag-shopping"></i></div>
+              <div className="ico"><Scissors className="ico-svg" /></div>
               <AnimatedCounter count={5000} suffix="+" />
               <span>Pouches Crafted</span>
             </div>
             <div className="journey-stat reveal" style={{ '--i': 1 }}>
-              <div className="ico"><i className="fa-solid fa-heart"></i></div>
+              <div className="ico"><Smile className="ico-svg" /></div>
               <AnimatedCounter count={500} suffix="+" />
               <span>Happy Customers</span>
             </div>
             <div className="journey-stat reveal" style={{ '--i': 2 }}>
-              <div className="ico"><i className="fa-solid fa-palette"></i></div>
-              <AnimatedCounter count={10} suffix="+" />
-              <span>Colour Options</span>
+              <div className="ico"><Sparkles className="ico-svg" /></div>
+              <AnimatedCounter count={100} suffix="%" />
+              <span>Handmade</span>
             </div>
           </div>
 
@@ -202,11 +206,11 @@ export default function Home() {
               <h3>Your Favourite Customisation</h3>
               <p>Discover our mini pouches in a variety of beautiful colours, unique patterns and different textures — thoughtfully designed for your everyday essentials. Choose your preferred colours, patterns, textures and sizes to create a pouch that matches your personal style.</p>
               <ul className="check-list">
-                <li><i className="fa-solid fa-circle-check"></i> Multiple colours, patterns &amp; textures</li>
-                <li><i className="fa-solid fa-circle-check"></i> Sizes from 7 x 5 cm up to 17 x 6 cm</li>
-                <li><i className="fa-solid fa-circle-check"></i> Designed for your everyday essentials</li>
+                <li><CheckCircle2 className="ico-svg" /> Multiple colours, patterns &amp; textures</li>
+                <li><CheckCircle2 className="ico-svg" /> Sizes from 7 x 5 cm up to 17 x 6 cm</li>
+                <li><CheckCircle2 className="ico-svg" /> Designed for your everyday essentials</li>
               </ul>
-              <Link to="/customize" className="btn btn-primary">Start Customizing <i className="fa-solid fa-arrow-right"></i></Link>
+              <Link to="/customize" className="btn btn-primary">Start Customizing <ArrowRight className="ico-svg" /></Link>
             </div>
           </div>
         </div>
@@ -217,7 +221,7 @@ export default function Home() {
         <div className="container">
           <div className="section-head center proof-head reveal" style={{ maxWidth: 720, position: 'relative' }}>
             <span className="sticker gold" style={{ top: '-14px', right: '10%', fontSize: '1.15rem', transform: 'rotate(-8deg)' }}>real customers ✦</span>
-            <span className="eyebrow-badge sky"><i className="fa-solid fa-camera"></i> See them in action</span>
+            <span className="eyebrow-badge sky"><Camera className="ico-svg" /> See them in action</span>
             <h2 className="nowrap-heading">One pouch, endless little uses</h2>
             <p>Jewellery, coins, earbuds, pins, medicines or cash — our customers use their OAA pouch for everything.</p>
           </div>
@@ -248,14 +252,14 @@ export default function Home() {
             <li><span className="note-tape"></span>Fast WhatsApp ordering — no complicated checkout</li>
           </ul>
           <div className="text-center" style={{ marginTop: 28 }}>
-            <Link to="/customize" className="btn btn-primary">Get Bulk Pricing <i className="fa-solid fa-arrow-right"></i></Link>
+            <Link to="/customize" className="btn btn-primary">Get Bulk Pricing <ArrowRight className="ico-svg" /></Link>
           </div>
         </div>
       </section>
 
       <div className="container">
         <div className="section-divider">
-          <span className="divider-badge"><i className="fa-solid fa-heart"></i></span>
+          <span className="divider-badge"><Heart className="ico-svg" /></span>
         </div>
       </div>
 
@@ -263,7 +267,7 @@ export default function Home() {
       <section className="section-pad" style={{ paddingTop: 40 }}>
         <div className="container">
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto', maxWidth: 720 }}>
-            <span className="eyebrow-badge lav"><i className="fa-solid fa-heart"></i> Customer love</span>
+            <span className="eyebrow-badge lav"><Heart className="ico-svg" /> Customer love</span>
             <h2 className="nowrap-heading">What our customers are saying</h2>
           </div>
           <TestimonialsCarousel testimonials={testimonials} />
@@ -274,10 +278,10 @@ export default function Home() {
       <section className="section-pad-sm bg-cream-soft">
         <div className="container">
           <div className="section-head center reveal" style={{ marginLeft: 'auto', marginRight: 'auto', maxWidth: 560 }}>
-            <span className="eyebrow-badge mint"><i className="fa-solid fa-rotate-left"></i> Return &amp; exchange</span>
+            <span className="eyebrow-badge mint"><RotateCcw className="ico-svg" /> Return &amp; exchange</span>
             <h2 className="nowrap-heading">7-Day Return &amp; Exchange</h2>
             <p>Damaged, defective or incorrect items can be returned or exchanged within 7 days of delivery.</p>
-            <Link to="/return-policy" className="btn btn-outline" style={{ marginTop: 18 }}>Read Full Policy <i className="fa-solid fa-arrow-right"></i></Link>
+            <Link to="/return-policy" className="btn btn-outline" style={{ marginTop: 18 }}>Read Full Policy <ArrowRight className="ico-svg" /></Link>
           </div>
         </div>
       </section>
@@ -296,11 +300,11 @@ export default function Home() {
             <h2>One woman, every single stitch</h2>
             <p style={{ marginTop: 14, color: 'var(--ink-soft)' }}>ONE ABOVE ALL started as a small idea and is slowly growing into a lifestyle brand. From sourcing and customization to packaging, listings, customer chats and order prep — it's all handled by one person who genuinely loves what she makes.</p>
             <ul className="check-list">
-              <li><i className="fa-solid fa-circle-check"></i> Started with mini pouches — more lifestyle products on the way</li>
-              <li><i className="fa-solid fa-circle-check"></i> Prices recently lowered to stay accessible for everyone</li>
-              <li><i className="fa-solid fa-circle-check"></i> Every order packed and checked personally before shipping</li>
+              <li><CheckCircle2 className="ico-svg" /> Started with mini pouches — more lifestyle products on the way</li>
+              <li><CheckCircle2 className="ico-svg" /> Prices recently lowered to stay accessible for everyone</li>
+              <li><CheckCircle2 className="ico-svg" /> Every order packed and checked personally before shipping</li>
             </ul>
-            <Link to="/about" className="btn btn-primary" style={{ marginTop: 28 }}>Read Our Story <i className="fa-solid fa-arrow-right"></i></Link>
+            <Link to="/about" className="btn btn-primary" style={{ marginTop: 28 }}>Read Our Story <ArrowRight className="ico-svg" /></Link>
           </div>
         </div>
       </section>
@@ -310,7 +314,7 @@ export default function Home() {
         <div className="container">
           <div className="closing-card reveal">
             <span className="sticker plum" style={{ top: '-18px', left: '10%', fontSize: '1.2rem', transform: 'rotate(-6deg)' }}>one stitch at a time ✦</span>
-            <div className="closing-badge"><i className="fa-solid fa-heart"></i></div>
+            <div className="closing-badge"><Heart className="ico-svg" /></div>
             <span className="eyebrow" style={{ justifyContent: 'center' }}>Ready when you are</span>
             <h2 className="closing-title">Your new favourite small thing is one DM away</h2>
             <p style={{ maxWidth: 480, margin: '16px auto 0', color: 'var(--ink-soft)' }}>Browse the collection, build an inquiry list, or jump straight to WhatsApp — ordering takes less than a minute.</p>
