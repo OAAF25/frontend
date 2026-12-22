@@ -10,7 +10,7 @@ import CustomSelect from '../components/CustomSelect';
 import BottomSheet from '../components/BottomSheet';
 import useSEO from '../hooks/useSEO';
 
-const PER_PAGE = 8;
+const PER_PAGE = 12;
 
 const SWATCHES = [
   ['pink', '#D08A96'], ['blue', '#2F6E93'], ['purple', '#6A3FA0'],
