@@ -189,9 +189,15 @@ export default function OrderDetail() {
                 <p style={{ fontSize: '0.76rem', color: 'var(--ink-faint)', textAlign: 'right', margin: '4px 0 0' }}>Seller GSTIN: {order.seller_gstin}</p>
               )}
 
-              <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order)).catch((err) => { console.error(err); alert('Could not generate the invoice. Please try again.'); })}>
-                <Download className="ico-svg" /> Download Invoice
-              </button>
+              {order.status !== 'Cancelled' ? (
+                <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order)).catch((err) => { console.error(err); alert('Could not generate the invoice. Please try again.'); })}>
+                  <Download className="ico-svg" /> Download Invoice
+                </button>
+              ) : (
+                <div className="btn btn-block invoice-cancelled-note" aria-disabled="true">
+                  <X className="ico-svg" /> Order Cancelled
+                </div>
+              )}
 
               {CANCELLABLE_STATUSES.includes(order.status) && (
                 <button className="btn btn-outline btn-block" style={{ marginTop: 10 }} type="button" onClick={() => setConfirmCancel(true)}>

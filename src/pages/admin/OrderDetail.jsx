@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import {
   ArrowLeft, Clock, User, MapPin, CreditCard, ShoppingBag, RotateCcw, Pencil,
-  Download, Truck, CheckCircle2, ListChecks,
+  Download, Truck, CheckCircle2, ListChecks, X,
 } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
@@ -173,12 +173,18 @@ export default function OrderDetail() {
             <div className="drawer-row-top"><strong>{order.order_code}</strong><StatusBadge status={order.status} /></div>
             <div className="drawer-row-sub-actions">
               <p className="drawer-sub"><Clock className="ico-svg" /> {new Date(order.placed_at).toLocaleString('en-IN')}</p>
-              <button
-                type="button" className="drawer-invoice-btn" title="Download Invoice"
-                onClick={() => import('../../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order)).catch((err) => { console.error(err); alert('Could not generate the invoice. Please try again.'); })}
-              >
-                <Download className="ico-svg" />
-              </button>
+              {order.status !== 'Cancelled' ? (
+                <button
+                  type="button" className="drawer-invoice-btn" title="Download Invoice"
+                  onClick={() => import('../../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order)).catch((err) => { console.error(err); alert('Could not generate the invoice. Please try again.'); })}
+                >
+                  <Download className="ico-svg" />
+                </button>
+              ) : (
+                <span className="drawer-invoice-btn drawer-invoice-btn-cancelled" title="Order Cancelled">
+                  <X className="ico-svg" />
+                </span>
+              )}
             </div>
           </div>
 

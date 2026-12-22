@@ -2724,6 +2724,11 @@ section { position: relative; }
 }
 .drawer-invoice-btn:hover { background: rgba(233,201,138,0.28); transform: translateY(-1px); }
 .drawer-invoice-btn .ico-svg { width: 15px; height: 15px; }
+.drawer-invoice-btn-cancelled {
+  background: rgba(243,215,215,0.16); border-color: rgba(243,215,215,0.35);
+  color: rgba(243,215,215,0.9); cursor: default;
+}
+.drawer-invoice-btn-cancelled:hover { background: rgba(243,215,215,0.16); transform: none; }
 
 .admin-drawer-body h4 {
   display: flex; align-items: center; gap: 8px;
@@ -2761,6 +2766,11 @@ section { position: relative; }
 .drawer-row-total span { font-size: 0.82rem; color: var(--ink-soft); font-weight: 600; }
 .drawer-row-total strong { font-family: var(--font-serif); font-size: 1.25rem; color: var(--plum-deep); }
 .admin-invoice-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; }
+.invoice-cancelled-note {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px;
+  background: var(--cream-soft); color: var(--ink-faint); border: 1px solid var(--line);
+  cursor: default; box-shadow: none;
+}
 
 /* ---------- Order detail (full page, replaces the old sidebar drawer) ---------- */
 .order-detail-page { min-height: 100vh; background: var(--cream); padding: 24px 20px 60px; }
