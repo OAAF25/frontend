@@ -5,6 +5,7 @@ import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import Pagination from '../components/Pagination';
+import ProductCard from '../components/ProductCard';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 import useSEO from '../hooks/useSEO';
@@ -19,10 +20,15 @@ export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [featured, setFeatured] = useState([]);
 
   useEffect(() => {
     if (user) api.get('/orders').then((r) => setOrders(r.data.orders));
   }, [user]);
+
+  useEffect(() => {
+    api.get('/featured').then((r) => setFeatured(r.data.featured.slice(0, 4)));
+  }, []);
 
   const filtered = search
     ? orders.filter((o) => o.order_code.toLowerCase().includes(search.toLowerCase()))
@@ -36,7 +42,7 @@ export default function Orders() {
     <Layout>
       <PageHeader crumb="My Orders" eyebrow="Track your pouches" title="My Orders" />
 
-      <section className="section-pad-sm" style={{ paddingBottom: 180 }}>
+      <section className="section-pad-sm">
         <div className="container" style={{ maxWidth: 680 }}>
           {user && !!orders.length && (
             <div className="admin-search-box" style={{ marginBottom: 20 }}>
@@ -88,6 +94,20 @@ export default function Orders() {
           )}
         </div>
       </section>
+
+      {!!featured.length && (
+        <section className="section-pad-sm bg-cream-soft">
+          <div className="container">
+            <div className="section-head center reveal">
+              <span className="eyebrow-badge peach">You might also like</span>
+              <h2 className="nowrap-heading">Keep Exploring</h2>
+            </div>
+            <div className="product-grid stagger" data-grid="featured">
+              {featured.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+            </div>
+          </div>
+        </section>
+      )}
     </Layout>
   );
 }
