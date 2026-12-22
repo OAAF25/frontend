@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Star, Store, ShoppingBag, CheckCircle2, MessageCircle, PenTool } from 'lucide-react';
+import { Star, Store, CheckCircle2, MessageCircle, PenTool } from 'lucide-react';
 import Layout from '../components/Layout';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import CustomSelect from '../components/CustomSelect';
 import useSEO from '../hooks/useSEO';
 
-// Amazon/Instagram are brand logos lucide-react doesn't provide, so those
-// two keep their Font-Awesome brand class instead of a lucide component.
+// Real brand logos (public-domain text-logo marks via Wikimedia Commons),
+// not stand-in icons — each platform's own look is what makes the badge recognisable.
 const PLATFORMS = [
-  ['platform-meesho', ShoppingBag, null, 'Meesho', 'Find our pouches on Meesho'],
-  ['platform-flipkart', Store, null, 'Flipkart', 'Find our pouches on Flipkart'],
-  ['platform-amazon', null, 'fa-brands fa-amazon', 'Amazon', 'Find our pouches on Amazon'],
-  ['platform-instagram', null, 'fa-brands fa-instagram', 'Instagram', 'Follow for new designs & restocks'],
+  ['platform-meesho', '/images/brands/meesho.png', 'Meesho', 'Find our pouches on Meesho'],
+  ['platform-flipkart', '/images/brands/flipkart.svg', 'Flipkart', 'Find our pouches on Flipkart'],
+  ['platform-amazon', '/images/brands/amazon.svg', 'Amazon', 'Find our pouches on Amazon'],
+  ['platform-instagram-logo', '/images/brands/instagram.svg', 'Instagram', 'Follow for new designs & restocks'],
 ];
 
 const PRODUCT_OPTIONS = [
@@ -78,9 +78,9 @@ export default function Reviews() {
             <p>We're growing across platforms — follow or shop with us wherever you prefer.</p>
           </div>
           <div className="platform-grid">
-            {PLATFORMS.map(([cls, Icon, brandClass, title, text], i) => (
-              <a className={`platform-card ${cls} reveal`} style={{ '--i': i }} href="#" title={`${title} store link coming soon`} key={cls}>
-                <div className="ico">{Icon ? <Icon className="ico-svg" /> : <i className={brandClass}></i>}</div>
+            {PLATFORMS.map(([cls, logo, title, text], i) => (
+              <a className={`platform-card ${cls} reveal`} style={{ '--i': i }} href="#" title={`${title} store link coming soon`} key={title}>
+                <div className="ico brand-logo"><img src={logo} alt={`${title} logo`} /></div>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </a>

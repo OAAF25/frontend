@@ -57,14 +57,14 @@ export default function Contact() {
             <h2 className="nowrap-heading">Reach Us However You Like</h2>
           </div>
           <div className="platform-grid">
-            <div className="platform-card platform-whatsapp reveal" style={{ '--i': 0 }}>
-              <div className="ico"><WhatsAppIcon /></div>
+            <div className="platform-card platform-whatsapp-logo reveal" style={{ '--i': 0 }}>
+              <div className="ico brand-logo"><img src="/images/brands/whatsapp.svg" alt="WhatsApp logo" /></div>
               <h3>WhatsApp</h3>
               <p>Fastest response — usually within a few hours.</p>
               <a className="link" href="https://wa.me/918882878046" target="_blank" rel="noopener">+91 88828 78046</a>
             </div>
-            <div className="platform-card platform-instagram reveal" style={{ '--i': 1 }}>
-              <div className="ico"><i className="fa-brands fa-instagram"></i></div>
+            <div className="platform-card platform-instagram-logo reveal" style={{ '--i': 1 }}>
+              <div className="ico brand-logo"><img src="/images/brands/instagram.svg" alt="Instagram logo" /></div>
               <h3>Instagram</h3>
               <p>Follow along for new designs &amp; restocks.</p>
               <a className="link" href="https://instagram.com/oneaboveall.store" target="_blank" rel="noopener">@oneaboveall.store</a>

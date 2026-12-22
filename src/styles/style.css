@@ -1799,12 +1799,16 @@ section { position: relative; }
 .platform-card .ico { width: 54px; height: 54px; margin: 0 auto 16px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
 .platform-card h3 { font-size: 1rem; margin-bottom: 6px; }
 .platform-card p { font-size: 0.86rem; color: var(--ink-soft); }
-.platform-meesho .ico { background: linear-gradient(135deg, #a91079, #7a0b57); }
-.platform-flipkart .ico { background: linear-gradient(135deg, #2874f0, #1457c4); }
-.platform-amazon .ico { background: linear-gradient(135deg, #ff9900, #c76f00); }
-.platform-instagram .ico { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af, #515bd4); }
-.platform-whatsapp .ico { background: linear-gradient(135deg, #25d366, #128c43); }
 .platform-shipping .ico { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--plum-deep); }
+
+/* Real brand-logo badges (Meesho/Flipkart/Amazon/Instagram) — a plain plate instead of a
+   colored circle, since the logo image already carries its own brand color. */
+.ico.brand-logo {
+  width: 54px; height: 54px; border-radius: var(--radius-sm);
+  background: var(--white); padding: 0;
+}
+.ico.brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+.platform-instagram-logo .ico.brand-logo { border-radius: 50%; }
 .wa-cta-panel { position: relative; }
 .contact-info-card h3 { font-size: 1rem; margin-bottom: 6px; }
 .contact-info-card p { font-size: 0.86rem; color: var(--ink-soft); }
@@ -2257,6 +2261,7 @@ section { position: relative; }
   }
   .platform-card:hover { transform: none; }
   .platform-card .ico { width: 44px; height: 44px; font-size: 0.95rem; margin-bottom: 8px; box-shadow: var(--shadow-sm); }
+  .platform-card .ico.brand-logo { width: 44px; height: 44px; padding: 0; }
   .platform-card h3 { font-size: 0.68rem; margin-bottom: 0; }
   .platform-card p, .platform-card .link { display: none; }
 }
