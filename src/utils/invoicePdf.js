@@ -45,6 +45,10 @@ export function downloadInvoicePdf(order) {
   doc.setFontSize(10);
   doc.setTextColor(233, 220, 214);
   doc.text('Handmade Pouches · Delhi, India', marginX, 68);
+  if (order.seller_gstin) {
+    doc.setFontSize(9);
+    doc.text(`GSTIN: ${order.seller_gstin}`, marginX, 84);
+  }
 
   doc.setFont('times', 'bold');
   doc.setFontSize(13);
@@ -99,31 +103,61 @@ export function downloadInvoicePdf(order) {
   ];
   orderInfoFields.forEach(([label, value], i) => fieldLine(320, colY + 18 + i * 16, label, value));
 
-  // Items table
+  // Items table — shows HSN + per-line GST split when GST was charged on this order (real tax invoice);
+  // falls back to a plain Item/Qty/Price/Amount table for older orders placed before GST was configured.
+  const hasGst = Number(order.gst_amount) > 0;
   const tableStartY = colY + 18 + billedFields.length * 16 + 26;
   autoTable(doc, {
     startY: tableStartY,
     margin: { left: marginX, right: 48 },
-    head: [['Item', 'Qty', 'Price', 'Amount']],
-    body: order.items.map((it) => [
-      it.product_name,
-      String(it.qty),
-      fmt(it.unit_price),
-      fmt(it.line_total),
-    ]),
+    head: hasGst
+      ? [['Item', 'HSN', 'Qty', 'Rate', 'Taxable Value', 'GST', 'Amount']]
+      : [['Item', 'Qty', 'Price', 'Amount']],
+    body: order.items.map((it) => (hasGst
+      ? [
+        it.product_name,
+        it.hsn_code || '—',
+        String(it.qty),
+        fmt(it.unit_price),
+        fmt(it.taxable_value),
+        fmt((Number(it.cgst_amount) || 0) + (Number(it.sgst_amount) || 0) + (Number(it.igst_amount) || 0)),
+        fmt(Number(it.taxable_value) + (Number(it.cgst_amount) || 0) + (Number(it.sgst_amount) || 0) + (Number(it.igst_amount) || 0)),
+      ]
+      : [it.product_name, String(it.qty), fmt(it.unit_price), fmt(it.line_total)]
+    )),
     theme: 'striped',
-    styles: { font: 'times', fontSize: 10, textColor: INK, cellPadding: 9, lineColor: [232, 218, 211], lineWidth: 0.5 },
+    styles: { font: 'times', fontSize: 9.5, textColor: INK, cellPadding: 8, lineColor: [232, 218, 211], lineWidth: 0.5 },
     headStyles: { fillColor: PLUM, textColor: GOLD, fontStyle: 'bold', fontSize: 8.5, halign: 'left' },
     alternateRowStyles: { fillColor: CREAM },
-    columnStyles: {
-      1: { halign: 'center', cellWidth: 60 },
-      2: { halign: 'right', cellWidth: 90 },
-      3: { halign: 'right', cellWidth: 90 },
-    },
+    columnStyles: hasGst
+      ? { 2: { halign: 'center' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' } }
+      : { 1: { halign: 'center', cellWidth: 60 }, 2: { halign: 'right', cellWidth: 90 }, 3: { halign: 'right', cellWidth: 90 } },
+  });
+
+  // Tax summary — subtotal, discount, taxable value, CGST+SGST or IGST, delivery.
+  let summaryY = doc.lastAutoTable.finalY + 18;
+  const summaryRows = [
+    ['Subtotal', fmt(order.items_subtotal ?? order.total_amount)],
+    Number(order.discount_amount) > 0 ? ['First 100 Discount', `-${fmt(order.discount_amount)}`] : null,
+    hasGst ? ['Taxable Value', fmt(order.taxable_value)] : null,
+    hasGst && Number(order.cgst_total) > 0 ? ['CGST', fmt(order.cgst_total)] : null,
+    hasGst && Number(order.sgst_total) > 0 ? ['SGST', fmt(order.sgst_total)] : null,
+    hasGst && Number(order.igst_total) > 0 ? ['IGST', fmt(order.igst_total)] : null,
+    ['Delivery', Number(order.delivery_fee) > 0 ? fmt(order.delivery_fee) : 'FREE'],
+  ].filter(Boolean);
+
+  doc.setFont('times', 'normal');
+  doc.setFontSize(9.5);
+  summaryRows.forEach(([label, value]) => {
+    doc.setTextColor(...MUTED);
+    doc.text(label, 340, summaryY);
+    doc.setTextColor(...INK);
+    doc.text(value, rightX, summaryY, { align: 'right' });
+    summaryY += 15;
   });
 
   // Total, in a soft highlighted box
-  const afterTableY = doc.lastAutoTable.finalY + 20;
+  const afterTableY = summaryY + 8;
   const totalText = `Total: ${fmt(order.total_amount)}`;
   doc.setFont('times', 'bold');
   doc.setFontSize(14);

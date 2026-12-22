@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, ShoppingCart, Sparkles, Plus, MapPin, Home as HomeIcon } from 'lucide-react';
+import { ShoppingCart, Sparkles, Plus, MapPin, Home as HomeIcon, Building2, ChevronRight } from 'lucide-react';
 import Layout from '../components/Layout';
 import PageHeader from '../components/PageHeader';
 import BottomSheet from '../components/BottomSheet';
@@ -13,7 +13,7 @@ const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
 
 export default function Cart() {
   useSEO({ title: 'Your Cart', noindex: true, path: '/cart' });
-  const { items, setQty, removeFromCart, total, clearCart } = useCart();
+  const { items, setQty, total, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [addresses, setAddresses] = useState([]);
@@ -50,7 +50,31 @@ export default function Cart() {
   const deliveryFee = total >= freeDeliveryAt ? 0 : flatDeliveryFee;
   const promoActive = !!promo?.active;
   const discount = promoActive ? Math.round(total * 0.10 * 100) / 100 : 0;
-  const grandTotal = Math.round((total - discount + deliveryFee) * 100) / 100;
+  const discountRatio = total > 0 ? discount / total : 0;
+
+  const gstConfigured = !!promo?.gst_configured;
+  const intraState = gstConfigured && selectedAddress
+    && (selectedAddress.state || '').trim().toLowerCase() === (promo.business_state || '').trim().toLowerCase();
+
+  let taxableValue = 0;
+  let gstAmount = 0;
+  if (gstConfigured) {
+    items.forEach((it) => {
+      const lineGross = it.price * it.qty;
+      const lineTaxable = lineGross - Math.round(lineGross * discountRatio * 100) / 100;
+      taxableValue += lineTaxable;
+      gstAmount += lineTaxable * ((it.gst_rate ?? 18) / 100);
+    });
+    taxableValue = Math.round(taxableValue * 100) / 100;
+    gstAmount = Math.round(gstAmount * 100) / 100;
+  } else {
+    taxableValue = Math.round((total - discount) * 100) / 100;
+  }
+  const cgstAmount = intraState ? Math.round((gstAmount / 2) * 100) / 100 : 0;
+  const sgstAmount = intraState ? Math.round((gstAmount - cgstAmount) * 100) / 100 : 0;
+  const igstAmount = gstConfigured && !intraState ? gstAmount : 0;
+
+  const grandTotal = Math.round((taxableValue + gstAmount + deliveryFee) * 100) / 100;
 
   function addressPayload() {
     const a = selectedAddress;
@@ -179,9 +203,6 @@ export default function Cart() {
                         <button type="button" onClick={() => setQty(l.row_key, l.qty + 1)}>+</button>
                       </div>
                       <span className="cart-line-total">{fmt(l.price * l.qty)}</span>
-                      <button type="button" className="admin-mini-btn" style={{ marginLeft: 10 }} onClick={() => removeFromCart(l.row_key)}>
-                        <Trash2 className="ico-svg" />
-                      </button>
                     </div>
                   ))
                 ) : (
@@ -225,17 +246,19 @@ export default function Cart() {
                             {!!selectedAddress && (
                               <form onSubmit={placeOrder}>
                                 <h3 style={{ fontSize: '1.05rem', marginBottom: 12 }}>Delivering To</h3>
-                                <div className="policy-note" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
-                                  <HomeIcon className="ico-svg" />
-                                  <span>
-                                    <strong>{selectedAddress.label}</strong> — {selectedAddress.name}<br />
-                                    {selectedAddress.line}, {selectedAddress.city}, {selectedAddress.state} - {selectedAddress.pin}<br />
-                                    {selectedAddress.phone}
-                                    <br />
-                                    <button type="button" className="admin-mini-btn" style={{ marginTop: 8 }} onClick={() => setPickerOpen(true)}>
-                                      Change Address
-                                    </button>
-                                  </span>
+                                <div className="form-field" style={{ background: 'var(--cream-soft)', borderRadius: 'var(--radius-sm)', padding: 16, marginBottom: 20, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                                  <div style={{ flex: 1, minWidth: 0 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                                      <strong style={{ fontSize: '0.95rem' }}>{selectedAddress.name}</strong>
+                                      <button type="button" style={{ flexShrink: 0, background: 'none', border: 'none', padding: 0, color: 'var(--sky-ink)', fontWeight: 600, fontSize: '0.86rem', cursor: 'pointer' }} onClick={() => setPickerOpen(true)}>
+                                        Change
+                                      </button>
+                                    </div>
+                                    <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', margin: '4px 0 0', lineHeight: 1.5 }}>
+                                      {selectedAddress.line}, {selectedAddress.city}, {selectedAddress.state}, {selectedAddress.pin}
+                                    </p>
+                                    <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', margin: '4px 0 0' }}>{selectedAddress.phone}</p>
+                                  </div>
                                 </div>
 
                                 <h3 style={{ fontSize: '1.05rem', margin: '20px 0 14px' }}>Payment Method</h3>
@@ -261,6 +284,16 @@ export default function Cart() {
                                   <div className="row"><span>Subtotal</span><strong>{fmt(total)}</strong></div>
                                   {promoActive && (
                                     <div className="row"><span>First 100 discount (10%)</span><strong>−{fmt(discount)}</strong></div>
+                                  )}
+                                  <div className="row"><span>Taxable Value</span><strong>{fmt(taxableValue)}</strong></div>
+                                  {gstConfigured && intraState && (
+                                    <>
+                                      <div className="row"><span>CGST</span><strong>{fmt(cgstAmount)}</strong></div>
+                                      <div className="row"><span>SGST</span><strong>{fmt(sgstAmount)}</strong></div>
+                                    </>
+                                  )}
+                                  {gstConfigured && !intraState && (
+                                    <div className="row"><span>IGST</span><strong>{fmt(igstAmount)}</strong></div>
                                   )}
                                   <div className="row">
                                     <span>Delivery</span>
@@ -316,22 +349,34 @@ export default function Cart() {
 
       <BottomSheet open={pickerOpen} onClose={() => setPickerOpen(false)} title="Select Delivery Address">
         <div style={{ padding: '0 28px 28px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {addresses.map((a) => (
-            <label
-              className="pay-method"
-              key={a.id}
-              style={{ alignItems: 'flex-start' }}
-              onClick={() => { setSelectedAddressId(a.id); setPickerOpen(false); }}
-            >
-              <input type="radio" name="addr" checked={a.id === selectedAddressId} onChange={() => {}} />
-              <span>
-                <span className="pm-name">{a.label} — {a.name}</span>
-                <span className="pm-note">{a.line}, {a.city}, {a.state} - {a.pin}</span>
-                <span className="pm-note">{a.phone}</span>
-              </span>
-            </label>
-          ))}
-          <Link to="/account/addresses" className="btn btn-outline btn-block">+ Add New Address</Link>
+          <Link to="/account/addresses" className="addr-add-new">
+            <span>+ Add New Address</span>
+            <ChevronRight className="ico-svg" />
+          </Link>
+
+          {addresses.map((a) => {
+            const selected = a.id === selectedAddressId;
+            return (
+              <div
+                key={a.id}
+                className="pay-method"
+                style={{ alignItems: 'flex-start', cursor: 'pointer' }}
+                onClick={() => { setSelectedAddressId(a.id); setPickerOpen(false); }}
+              >
+                <div className="addr-icon-box">
+                  {a.label?.toLowerCase() === 'home' ? <HomeIcon className="ico-svg" /> : <Building2 className="ico-svg" />}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span className="pm-name">{a.name}</span>
+                    {selected && <span className="eyebrow-badge sky" style={{ fontSize: '0.68rem' }}>Selected</span>}
+                  </div>
+                  <span className="pm-note" style={{ display: 'block', marginTop: 2 }}>{a.line}, {a.city}, {a.state}, {a.pin}</span>
+                  <span className="pm-note" style={{ display: 'block' }}>{a.phone}</span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </BottomSheet>
     </Layout>

@@ -11,7 +11,7 @@ import { useToast } from '../../../context/ToastContext';
 const PER_PAGE = 8;
 
 const EMPTY = {
-  name: '', category_id: '', price: '', bulk_price: '', image_url: '', description: '', badge_tag: 'None',
+  name: '', category_id: '', price: '', gst_rate: 18, hsn_code: '', bulk_price: '', image_url: '', description: '', badge_tag: 'None',
   color: '', color_label: '', color_hex: '#6A3FA0', size: '', sizes: '', rating: 4.8, reviews_count: 0, weight_grams: 150,
 };
 
@@ -128,6 +128,8 @@ export default function ProductsPanel() {
               />
               <input placeholder="Price (₹)" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
               <input placeholder="Bulk price (₹)" type="number" value={form.bulk_price} onChange={(e) => setForm({ ...form, bulk_price: e.target.value })} />
+              <input placeholder="GST rate % (e.g. 18)" type="number" step="0.01" min="0" max="28" value={form.gst_rate} onChange={(e) => setForm({ ...form, gst_rate: e.target.value })} required />
+              <input placeholder="HSN code (optional)" value={form.hsn_code || ''} onChange={(e) => setForm({ ...form, hsn_code: e.target.value })} />
               <ImageUpload
                 key={form.id || 'new'}
                 value={form.image_url}

@@ -161,16 +161,33 @@ export default function OrderDetail() {
                   );
                 })}
               </div>
-              {(Number(order.discount_amount) > 0 || Number(order.delivery_fee) > 0) && (
+              {(Number(order.discount_amount) > 0 || Number(order.delivery_fee) > 0 || Number(order.gst_amount) > 0) && (
                 <>
                   <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>Subtotal</span><span>{fmt(order.items_subtotal)}</span></div>
                   {Number(order.discount_amount) > 0 && (
                     <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>First 100 discount</span><span>−{fmt(order.discount_amount)}</span></div>
                   )}
+                  {Number(order.gst_amount) > 0 && (
+                    <>
+                      <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>Taxable Value</span><span>{fmt(order.taxable_value)}</span></div>
+                      {Number(order.cgst_total) > 0 && (
+                        <>
+                          <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>CGST</span><span>{fmt(order.cgst_total)}</span></div>
+                          <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>SGST</span><span>{fmt(order.sgst_total)}</span></div>
+                        </>
+                      )}
+                      {Number(order.igst_total) > 0 && (
+                        <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>IGST</span><span>{fmt(order.igst_total)}</span></div>
+                      )}
+                    </>
+                  )}
                   <div className="drawer-row-total" style={{ fontWeight: 400, fontSize: '0.85rem' }}><span>Delivery</span><span>{Number(order.delivery_fee) > 0 ? fmt(order.delivery_fee) : 'FREE'}</span></div>
                 </>
               )}
               <div className="drawer-row-total"><span>Total</span><strong>{fmt(order.total_amount)}</strong></div>
+              {order.seller_gstin && (
+                <p style={{ fontSize: '0.76rem', color: 'var(--ink-faint)', textAlign: 'right', margin: '4px 0 0' }}>Seller GSTIN: {order.seller_gstin}</p>
+              )}
 
               <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>
                 <Download className="ico-svg" /> Download Invoice

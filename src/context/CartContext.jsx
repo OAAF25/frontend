@@ -39,6 +39,7 @@ export function CartProvider({ children }) {
           name: product.name,
           image: product.image_url,
           price: Number(product.price),
+          gst_rate: product.gst_rate != null ? Number(product.gst_rate) : 18,
           size: product.size || null,
           qty,
         },
