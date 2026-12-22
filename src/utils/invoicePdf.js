@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import QRCode from 'qrcode';
 
 const fmt = (n) => `Rs. ${Number(n).toLocaleString('en-IN')}`;
 
@@ -9,6 +10,7 @@ const GOLD = [233, 201, 138];
 const INK = [43, 28, 32];
 const MUTED = [138, 120, 114];
 const CREAM = [251, 244, 238];
+const LINE = [232, 218, 211];
 
 // Same palette as .status-badge .s-* in style.css, so the PDF badge matches the site.
 const STATUS_COLORS = {
@@ -20,12 +22,42 @@ const STATUS_COLORS = {
   Cancelled: { bg: [243, 215, 215], fg: [138, 48, 48] },
 };
 
+const SELLER = {
+  name: 'ONE ABOVE ALL',
+  line1: 'Rajiv Nagar Extension, Begumpur',
+  line2: 'New Delhi, Delhi - 110086, India',
+  phone: '+91 88828 78046',
+  email: 'hello@oneaboveall.com',
+};
+
+/** Fetches a same-origin image and returns it as a data URL — avoids the canvas-taint issues addImage(url) directly can hit. */
+async function loadImageDataUrl(url) {
+  const res = await fetch(url);
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 /**
  * Builds and downloads a real PDF invoice for an order — used by both the
  * customer "My Orders" detail page and the admin order detail page, so the
- * layout only needs to live in one place.
+ * layout only needs to live in one place. Styled like a standard Indian
+ * e-commerce tax invoice (Sold By / Billing & Shipping boxes, HSN + GST
+ * breakup, QR code) rather than a plain receipt.
  */
-export function downloadInvoicePdf(order) {
+export async function downloadInvoicePdf(order) {
+  const [logoDataUrl, qrDataUrl] = await Promise.all([
+    loadImageDataUrl('/images/logo/logo2-removebg.png').catch(() => null),
+    QRCode.toDataURL(
+      `ONE ABOVE ALL\nOrder: ${order.order_code}\nTotal: Rs.${order.total_amount}\nStatus: ${order.status}`,
+      { margin: 0, width: 240, color: { dark: '#39141f', light: '#ffffff00' } }
+    ).catch(() => null),
+  ]);
+
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const pageW = doc.internal.pageSize.getWidth();
   const marginX = 48;
@@ -33,104 +65,136 @@ export function downloadInvoicePdf(order) {
 
   // Letterhead band
   doc.setFillColor(...PLUM_DEEP);
-  doc.rect(0, 0, pageW, 108, 'F');
+  doc.rect(0, 0, pageW, 100, 'F');
   doc.setFillColor(...GOLD);
-  doc.rect(0, 108, pageW, 3, 'F');
+  doc.rect(0, 100, pageW, 3, 'F');
 
+  if (logoDataUrl) {
+    try { doc.addImage(logoDataUrl, 'PNG', marginX, 24, 52, 52); } catch { /* corrupt/unsupported image — fall through to text-only header */ }
+  }
+  const titleX = logoDataUrl ? marginX + 64 : marginX;
   doc.setFont('times', 'bold');
-  doc.setFontSize(22);
+  doc.setFontSize(20);
   doc.setTextColor(...GOLD);
-  doc.text('ONE ABOVE ALL', marginX, 50);
+  doc.text('ONE ABOVE ALL', titleX, 46);
   doc.setFont('times', 'normal');
-  doc.setFontSize(10);
+  doc.setFontSize(9);
   doc.setTextColor(233, 220, 214);
-  doc.text('Handmade Pouches · Delhi, India', marginX, 68);
+  doc.text('Handmade Pouches · Delhi, India', titleX, 62);
   if (order.seller_gstin) {
-    doc.setFontSize(9);
-    doc.text(`GSTIN: ${order.seller_gstin}`, marginX, 84);
+    doc.text(`GSTIN: ${order.seller_gstin}`, titleX, 76);
   }
 
   doc.setFont('times', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(255, 255, 255);
-  doc.text('INVOICE', rightX, 44, { align: 'right' });
+  doc.text('TAX INVOICE', rightX, 38, { align: 'right' });
   doc.setFont('times', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(216, 196, 188);
-  doc.text(order.order_code, rightX, 60, { align: 'right' });
+  doc.text(order.order_code, rightX, 54, { align: 'right' });
 
   const statusColor = STATUS_COLORS[order.status] || STATUS_COLORS.Placed;
   doc.setFont('times', 'bold');
   doc.setFontSize(9);
   const statusW = doc.getTextWidth(order.status) + 20;
   doc.setFillColor(...statusColor.bg);
-  doc.roundedRect(rightX - statusW, 70, statusW, 20, 10, 10, 'F');
+  doc.roundedRect(rightX - statusW, 64, statusW, 20, 10, 10, 'F');
   doc.setTextColor(...statusColor.fg);
-  doc.text(order.status, rightX - statusW / 2, 84, { align: 'center' });
+  doc.text(order.status, rightX - statusW / 2, 78, { align: 'center' });
 
-  // Billed To / Order Info
-  const colY = 150;
-  doc.setFont('times', 'bold');
-  doc.setFontSize(8);
+  // Order meta strip
+  const metaY = 128;
+  doc.setFont('times', 'normal');
+  doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  doc.text('BILLED TO', marginX, colY);
-  doc.text('ORDER INFO', 320, colY);
-
-  function fieldLine(x, y, label, value) {
+  const metaCols = [
+    ['Order Date', new Date(order.placed_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })],
+    ['Invoice No.', `INV-${order.order_code}`],
+    ['Payment Mode', order.payment_method || '—'],
+  ];
+  const metaColW = (pageW - 2 * marginX) / metaCols.length;
+  metaCols.forEach(([label, value], i) => {
+    const x = marginX + i * metaColW;
     doc.setFont('times', 'bold');
-    doc.setFontSize(8.5);
     doc.setTextColor(...MUTED);
-    doc.text(`${label}:`, x, y);
-    const labelW = doc.getTextWidth(`${label}: `);
+    doc.text(label.toUpperCase(), x, metaY);
     doc.setFont('times', 'normal');
     doc.setFontSize(10.5);
     doc.setTextColor(...INK);
-    doc.text(String(value), x + labelW, y);
+    doc.text(String(value), x, metaY + 16);
+    doc.setFontSize(8.5);
+  });
+
+  // Sold By / Billing & Shipping boxes
+  const boxY = metaY + 32;
+  const boxH = 108;
+  const boxW = (pageW - 2 * marginX - 20) / 2;
+  doc.setFillColor(...CREAM);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.75);
+  doc.roundedRect(marginX, boxY, boxW, boxH, 8, 8, 'FD');
+  doc.roundedRect(marginX + boxW + 20, boxY, boxW, boxH, 8, 8, 'FD');
+
+  function boxHeading(x, y, text) {
+    doc.setFont('times', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(...PLUM);
+    doc.text(text.toUpperCase(), x, y);
+  }
+  function boxLine(x, y, text) {
+    doc.setFont('times', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...INK);
+    doc.text(String(text), x, y, { maxWidth: boxW - 32 });
   }
 
-  const billedFields = [
-    ['Name', order.address_name || order.user_name || ''],
-    order.user_email ? ['Email', order.user_email] : null,
-    ['Address', order.address_line],
-    ['City', `${order.address_city} - ${order.address_pin}`],
-    ['Phone', order.address_phone],
-  ].filter(Boolean);
-  billedFields.forEach(([label, value], i) => fieldLine(marginX, colY + 18 + i * 16, label, value));
+  // Sold By (seller)
+  boxHeading(marginX + 16, boxY + 20, 'Sold By');
+  boxLine(marginX + 16, boxY + 38, SELLER.name);
+  boxLine(marginX + 16, boxY + 54, SELLER.line1);
+  boxLine(marginX + 16, boxY + 68, SELLER.line2);
+  boxLine(marginX + 16, boxY + 86, order.seller_gstin ? `GSTIN: ${order.seller_gstin}` : SELLER.phone);
 
-  const orderInfoFields = [
-    ['Date', new Date(order.placed_at).toLocaleString('en-IN')],
-    ['Payment', order.payment_method || '—'],
-  ];
-  orderInfoFields.forEach(([label, value], i) => fieldLine(320, colY + 18 + i * 16, label, value));
+  // Billing & Shipping (customer)
+  const custX = marginX + boxW + 20 + 16;
+  boxHeading(custX, boxY + 20, 'Billing & Shipping Address');
+  boxLine(custX, boxY + 38, order.address_name || order.user_name || '');
+  boxLine(custX, boxY + 54, order.address_line || '');
+  boxLine(custX, boxY + 70, `${order.address_city || ''}${order.address_state ? ', ' + order.address_state : ''} - ${order.address_pin || ''}`);
+  boxLine(custX, boxY + 86, order.address_phone || '');
 
   // Items table — shows HSN + per-line GST split when GST was charged on this order (real tax invoice);
   // falls back to a plain Item/Qty/Price/Amount table for older orders placed before GST was configured.
   const hasGst = Number(order.gst_amount) > 0;
-  const tableStartY = colY + 18 + billedFields.length * 16 + 26;
+  const isIntraState = Number(order.cgst_total) > 0;
+  const tableStartY = boxY + boxH + 24;
   autoTable(doc, {
     startY: tableStartY,
     margin: { left: marginX, right: 48 },
     head: hasGst
-      ? [['Item', 'HSN', 'Qty', 'Rate', 'Taxable Value', 'GST', 'Amount']]
+      ? (isIntraState
+        ? [['Item', 'HSN', 'Qty', 'Rate', 'Taxable Value', 'CGST', 'SGST', 'Amount']]
+        : [['Item', 'HSN', 'Qty', 'Rate', 'Taxable Value', 'IGST', 'Amount']])
       : [['Item', 'Qty', 'Price', 'Amount']],
-    body: order.items.map((it) => (hasGst
-      ? [
-        it.product_name,
-        it.hsn_code || '—',
-        String(it.qty),
-        fmt(it.unit_price),
-        fmt(it.taxable_value),
-        fmt((Number(it.cgst_amount) || 0) + (Number(it.sgst_amount) || 0) + (Number(it.igst_amount) || 0)),
-        fmt(Number(it.taxable_value) + (Number(it.cgst_amount) || 0) + (Number(it.sgst_amount) || 0) + (Number(it.igst_amount) || 0)),
-      ]
-      : [it.product_name, String(it.qty), fmt(it.unit_price), fmt(it.line_total)]
-    )),
+    body: order.items.map((it) => {
+      if (!hasGst) return [it.product_name, String(it.qty), fmt(it.unit_price), fmt(it.line_total)];
+      const cgst = Number(it.cgst_amount) || 0;
+      const sgst = Number(it.sgst_amount) || 0;
+      const igst = Number(it.igst_amount) || 0;
+      const amount = Number(it.taxable_value) + cgst + sgst + igst;
+      return isIntraState
+        ? [it.product_name, it.hsn_code || '—', String(it.qty), fmt(it.unit_price), fmt(it.taxable_value), fmt(cgst), fmt(sgst), fmt(amount)]
+        : [it.product_name, it.hsn_code || '—', String(it.qty), fmt(it.unit_price), fmt(it.taxable_value), fmt(igst), fmt(amount)];
+    }),
     theme: 'striped',
-    styles: { font: 'times', fontSize: 9.5, textColor: INK, cellPadding: 8, lineColor: [232, 218, 211], lineWidth: 0.5 },
+    styles: { font: 'times', fontSize: 9.5, textColor: INK, cellPadding: 8, lineColor: LINE, lineWidth: 0.5 },
     headStyles: { fillColor: PLUM, textColor: GOLD, fontStyle: 'bold', fontSize: 8.5, halign: 'left' },
     alternateRowStyles: { fillColor: CREAM },
     columnStyles: hasGst
-      ? { 2: { halign: 'center' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' } }
+      ? (isIntraState
+        ? { 2: { halign: 'center' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' } }
+        : { 2: { halign: 'center' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' } })
       : { 1: { halign: 'center', cellWidth: 60 }, 2: { halign: 'right', cellWidth: 90 }, 3: { halign: 'right', cellWidth: 90 } },
   });
 
@@ -157,7 +221,7 @@ export function downloadInvoicePdf(order) {
   });
 
   // Total, in a soft highlighted box
-  const afterTableY = summaryY + 8;
+  const totalBoxY = summaryY + 8;
   const totalText = `Total: ${fmt(order.total_amount)}`;
   doc.setFont('times', 'bold');
   doc.setFontSize(14);
@@ -165,13 +229,31 @@ export function downloadInvoicePdf(order) {
   doc.setFillColor(...CREAM);
   doc.setDrawColor(216, 196, 169);
   doc.setLineWidth(0.75);
-  doc.roundedRect(rightX - totalW, afterTableY, totalW, 32, 8, 8, 'FD');
+  doc.roundedRect(rightX - totalW, totalBoxY, totalW, 32, 8, 8, 'FD');
   doc.setTextColor(...PLUM_DEEP);
-  doc.text(totalText, rightX - 16, afterTableY + 21, { align: 'right' });
+  doc.text(totalText, rightX - 16, totalBoxY + 21, { align: 'right' });
+
+  // QR code + signature row
+  const qrRowY = totalBoxY + 56;
+  if (qrDataUrl) {
+    doc.addImage(qrDataUrl, 'PNG', marginX, qrRowY, 60, 60);
+    doc.setFont('times', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...MUTED);
+    doc.text('Scan to verify order', marginX, qrRowY + 72);
+  }
+  doc.setFont('times', 'italic');
+  doc.setFontSize(9.5);
+  doc.setTextColor(...INK);
+  doc.text('For ONE ABOVE ALL', rightX, qrRowY + 42, { align: 'right' });
+  doc.setFont('times', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(...MUTED);
+  doc.text('Authorised Signatory (computer-generated, no signature required)', rightX, qrRowY + 56, { align: 'right' });
 
   // Footer — sits right under the content, not pinned to the bottom of the page.
-  const footerY = afterTableY + 70;
-  doc.setDrawColor(232, 218, 211);
+  const footerY = qrRowY + 90;
+  doc.setDrawColor(...LINE);
   doc.setLineWidth(0.75);
   doc.line(marginX, footerY, rightX, footerY);
   doc.setFont('times', 'italic');
@@ -180,7 +262,7 @@ export function downloadInvoicePdf(order) {
   doc.text('Thank you for shopping with ONE ABOVE ALL — every pouch is handmade with care.', pageW / 2, footerY + 20, { align: 'center' });
   doc.setFont('times', 'normal');
   doc.setFontSize(8.5);
-  doc.text('oneaboveall.in  ·  +91 88828 78046  ·  hello@oneaboveall.com', pageW / 2, footerY + 36, { align: 'center' });
+  doc.text(`oneaboveall.in  ·  ${SELLER.phone}  ·  ${SELLER.email}`, pageW / 2, footerY + 36, { align: 'center' });
 
   doc.save(`Invoice-${order.order_code}.pdf`);
 }

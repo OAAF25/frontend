@@ -189,7 +189,7 @@ export default function OrderDetail() {
                 <p style={{ fontSize: '0.76rem', color: 'var(--ink-faint)', textAlign: 'right', margin: '4px 0 0' }}>Seller GSTIN: {order.seller_gstin}</p>
               )}
 
-              <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>
+              <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order)).catch((err) => { console.error(err); alert('Could not generate the invoice. Please try again.'); })}>
                 <Download className="ico-svg" /> Download Invoice
               </button>
 

@@ -157,8 +157,10 @@ export default function OrderDetail() {
 
   if (!user || user.role !== 'admin') return null;
 
+  const hasBottomBar = order && !(order.status === 'Delivered' || (order.status === 'Cancelled' && order.refund_id));
+
   return (
-    <div className="order-detail-page">
+    <div className={`order-detail-page${hasBottomBar ? ' has-bottombar' : ''}`}>
       <div className="order-detail-topbar">
         <Link to={backTo} className="order-detail-back"><ArrowLeft className="ico-svg" /> Back to Previous Page</Link>
       </div>
@@ -169,7 +171,15 @@ export default function OrderDetail() {
         <div className="order-detail-card">
           <div className="drawer-head-banner">
             <div className="drawer-row-top"><strong>{order.order_code}</strong><StatusBadge status={order.status} /></div>
-            <p className="drawer-sub"><Clock className="ico-svg" /> {new Date(order.placed_at).toLocaleString('en-IN')}</p>
+            <div className="drawer-row-sub-actions">
+              <p className="drawer-sub"><Clock className="ico-svg" /> {new Date(order.placed_at).toLocaleString('en-IN')}</p>
+              <button
+                type="button" className="drawer-invoice-btn" title="Download Invoice"
+                onClick={() => import('../../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order)).catch((err) => { console.error(err); alert('Could not generate the invoice. Please try again.'); })}
+              >
+                <Download className="ico-svg" />
+              </button>
+            </div>
           </div>
 
           <div className="admin-drawer-body">
@@ -313,10 +323,6 @@ export default function OrderDetail() {
               </>
             )}
 
-            <button className="btn btn-primary btn-block admin-invoice-btn" type="button" onClick={() => import('../../utils/invoicePdf').then((m) => m.downloadInvoicePdf(order))}>
-              <Download className="ico-svg" /> Download Invoice
-            </button>
-
             {DELHIVERY_ENABLED && (
               <>
                 <h4 className="sky"><Truck className="ico-svg" /> Delivery Tracking</h4>
@@ -362,32 +368,46 @@ export default function OrderDetail() {
             )}
 
             <h4 className="peach"><ListChecks className="ico-svg" /> Update Status</h4>
-            {order.status === 'Cancelled' ? (
-              order.refund_id ? (
-                <p style={{ color: 'var(--ink-faint)' }}>This order was already refunded and can't be restored. Place a new order instead.</p>
+            <div className="status-update-box">
+              {order.status === 'Cancelled' ? (
+                order.refund_id ? (
+                  <p style={{ color: 'var(--ink-faint)', margin: 0 }}>This order was already refunded and can't be restored. Place a new order instead.</p>
+                ) : (
+                  <p style={{ color: 'var(--ink-faint)', margin: 0 }}>Use the button below to restore this order.</p>
+                )
+              ) : order.status === 'Delivered' ? (
+                <p style={{ color: 'var(--ink-faint)', margin: 0 }}>No further action for this order.</p>
               ) : (
-                <button type="button" className="btn btn-outline" disabled={restoring} onClick={restoreOrder}>
-                  {restoring ? 'Restoring…' : 'Un-cancel This Order'}
-                </button>
-              )
-            ) : order.status === 'Delivered' ? (
-              <p style={{ color: 'var(--ink-faint)' }}>No further action for this order.</p>
+                <p style={{ color: 'var(--ink-faint)', margin: 0 }}>Use the buttons below to update this order.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {order && hasBottomBar && (
+        <div className="order-detail-bottombar">
+          <div className="order-detail-bottombar-inner">
+            {order.status === 'Cancelled' ? (
+              <button type="button" className="btn btn-outline" disabled={restoring} onClick={restoreOrder}>
+                {restoring ? 'Restoring…' : 'Un-cancel This Order'}
+              </button>
             ) : order.status === 'Out for Delivery' ? (
-              <div className="order-detail-actions">
+              <>
                 <input
                   type="text" placeholder="Enter OTP" maxLength={4}
                   value={otp} onChange={(e) => setOtp(e.target.value)}
                 />
                 <button className="btn btn-primary" onClick={confirmDelivery}>Confirm Delivered</button>
                 <button className="btn btn-outline" onClick={askCancel}>Cancel Order</button>
-              </div>
+              </>
             ) : (
-              <div className="order-detail-actions">
+              <>
                 <button className="btn btn-primary" onClick={askAdvance}>
                   Mark as {STATUS_FLOW[STATUS_FLOW.indexOf(order.status) + 1]}
                 </button>
                 <button className="btn btn-outline" onClick={askCancel}>Cancel Order</button>
-              </div>
+              </>
             )}
           </div>
         </div>
