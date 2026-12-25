@@ -10,6 +10,7 @@ import ProductCard from '../components/ProductCard';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import AnimatedCounter from '../components/AnimatedCounter';
 import HeroSlider from '../components/HeroSlider';
+import InstaReelEmbed from '../components/InstaReelEmbed';
 import TestimonialsCarousel from '../components/TestimonialsCarousel';
 import useSEO from '../hooks/useSEO';
 
@@ -131,14 +132,7 @@ export default function Home() {
       {reels.length > 0 && (
         <section className="insta-reels-section">
           <div className="insta-reels-row">
-            {reels.map((r) => (
-              <div className="insta-reel-item" key={r.id}>
-                <iframe
-                  src={`https://www.instagram.com/reel/${r.reel_id}/embed/`}
-                  loading="lazy" allow="encrypted-media" scrolling="no" frameBorder="0" title={r.caption || r.reel_id}
-                ></iframe>
-              </div>
-            ))}
+            {reels.map((r) => <InstaReelEmbed key={r.id} reelId={r.reel_id} />)}
           </div>
         </section>
       )}
