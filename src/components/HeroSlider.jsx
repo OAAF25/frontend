@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 const SLIDES = [
-  { src: '/images/products/WhatsApp Image 2026-10-08 at 11.01.27 PM (1).jpeg', alt: 'Three handmade keychain pouches in purple, blue and gold' },
-  { src: '/images/products/WhatsApp Image 2026-10-08 at 11.01.30 PM (1).jpeg', alt: 'Dusk rose leather pouch, premium product shot' },
-  { src: '/images/products/WhatsApp Image 2026-10-08 at 11.01.28 PM (1).jpeg', alt: 'Large storage envelope pouch' },
-  { src: '/images/products/WhatsApp Image 2026-10-08 at 11.01.31 PM (1).jpeg', alt: 'Custom pouches arranged in a circle' },
+  { src: '/images/products/Screenshot_2026-12-20-18-19-16-86_99c04817c0de5652397fc8b56c3b3817.jpg.jpeg', alt: 'Small Pouches, Big Options — shop our pouch sizes' },
+  { src: '/images/products/Screenshot_2026-12-20-18-20-06-90_99c04817c0de5652397fc8b56c3b3817.jpg.jpeg', alt: 'Keychains and trendy new designs' },
+  { src: '/images/products/Screenshot_2026-12-20-18-20-40-27_99c04817c0de5652397fc8b56c3b3817.jpg.jpeg', alt: 'Bulk pricing for business owners and resellers' },
+  { src: '/images/products/Screenshot_2026-12-20-18-21-17-70_99c04817c0de5652397fc8b56c3b3817.jpg.jpeg', alt: 'Everything you need, all in one place' },
 ];
 
 /** Same auto-rotating `.hero-slider` as main.js — 3200ms interval, pauses on hover, dots to jump to a slide. */
