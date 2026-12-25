@@ -27,6 +27,9 @@ export default function Cart() {
   const [waAddress, setWaAddress] = useState('');
   const [promo, setPromo] = useState(null);
   const [checkoutOption, setCheckoutOption] = useState(null); // 'address' | 'whatsapp' | null
+  const [shippingQuote, setShippingQuote] = useState(null); // { live, modes: [{mode,fee}], flat_fee, unserviceable }
+  const [shippingMode, setShippingMode] = useState('Surface');
+  const [quoting, setQuoting] = useState(false);
 
   useEffect(() => {
     api.get('/promo/first100').then(({ data }) => setPromo(data)).catch(() => {});
@@ -44,10 +47,40 @@ export default function Cart() {
 
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || null;
 
+  // Live Surface/Express quote for the cart's real weight + the selected
+  // address's pincode. Re-fetched whenever the address, payment method, or
+  // cart changes. This is a preview only — the server re-computes and
+  // charges the authoritative amount at checkout regardless of what this
+  // returns.
+  useEffect(() => {
+    if (!selectedAddress || !items.length) { setShippingQuote(null); return; }
+    let cancelled = false;
+    setQuoting(true);
+    api.post('/shipping/quote', {
+      items: items.map((it) => ({ product_id: it.product_id, qty: it.qty })),
+      pin: selectedAddress.pin,
+      payment_method: payment,
+    }).then(({ data }) => {
+      if (cancelled) return;
+      setShippingQuote(data);
+      if (data.live && data.modes.length && !data.modes.some((m) => m.mode === shippingMode)) {
+        setShippingMode(data.modes[0].mode);
+      }
+    }).catch(() => { if (!cancelled) setShippingQuote(null); })
+      .finally(() => { if (!cancelled) setQuoting(false); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedAddress?.pin, payment, items.length, total]);
+
   // Preview only — the server re-computes and charges the authoritative amount.
   const freeDeliveryAt = promo?.free_delivery_threshold ?? 1499;
-  const flatDeliveryFee = promo?.delivery_fee ?? 49;
-  const deliveryFee = total >= freeDeliveryAt ? 0 : flatDeliveryFee;
+  const flatDeliveryFee = shippingQuote?.flat_fee ?? promo?.delivery_fee ?? 49;
+  const liveModes = shippingQuote?.live ? shippingQuote.modes : null;
+  const deliveryFee = total >= freeDeliveryAt
+    ? 0
+    : liveModes
+      ? (liveModes.find((m) => m.mode === shippingMode)?.fee ?? flatDeliveryFee)
+      : flatDeliveryFee;
   const promoActive = !!promo?.active;
   const discount = promoActive ? Math.round(total * 0.10 * 100) / 100 : 0;
   const discountRatio = total > 0 ? discount / total : 0;
@@ -89,7 +122,7 @@ export default function Cart() {
       if (payment === 'Razorpay') {
         await payWithRazorpay();
       } else {
-        await api.post('/orders', { items, address: addressPayload(), payment_method: 'COD' });
+        await api.post('/orders', { items, address: addressPayload(), payment_method: 'COD', shipping_mode: shippingMode });
         clearCart();
         navigate('/orders', { replace: true });
       }
@@ -109,7 +142,7 @@ export default function Cart() {
     }
 
     const address = addressPayload();
-    const { data } = await api.post('/payments/razorpay/order', { items, address });
+    const { data } = await api.post('/payments/razorpay/order', { items, address, shipping_mode: shippingMode });
 
     await new Promise((resolve, reject) => {
       const rzp = new window.Razorpay({
@@ -272,6 +305,28 @@ export default function Cart() {
                                     <span><span className="pm-name">UPI / Card</span><span className="pm-note">Pay securely via Razorpay</span></span>
                                   </label>
                                 </div>
+
+                                {liveModes && liveModes.length > 0 && (
+                                  <>
+                                    <h3 style={{ fontSize: '1.05rem', margin: '20px 0 14px' }}>Delivery Speed</h3>
+                                    <div className="pay-methods">
+                                      {liveModes.map((m) => (
+                                        <label className="pay-method" key={m.mode}>
+                                          <input type="radio" name="shipMode" value={m.mode} checked={shippingMode === m.mode} onChange={() => setShippingMode(m.mode)} />
+                                          <span>
+                                            <span className="pm-name">{m.mode} {fmt(m.fee)}</span>
+                                            <span className="pm-note">{m.mode === 'Express' ? '3–4 days' : '5–7 days'}</span>
+                                          </span>
+                                        </label>
+                                      ))}
+                                    </div>
+                                  </>
+                                )}
+                                {shippingQuote?.unserviceable && (
+                                  <p style={{ fontSize: '0.8rem', color: 'var(--rose-dark)', marginTop: 10 }}>
+                                    Couldn't fetch a live delivery estimate for this pincode — the standard delivery fee will apply.
+                                  </p>
+                                )}
 
                                 {promoActive && (
                                   <div className="policy-note" style={{ marginTop: 20 }}>
