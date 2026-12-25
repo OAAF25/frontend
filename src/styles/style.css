@@ -2247,6 +2247,18 @@ section { position: relative; }
   }
 
   .product-grid:not([data-grid="featured"]):not([data-grid="shop"]) > * { flex: 0 0 100%; scroll-snap-align: center; align-self: stretch; }
+  /* New Arrivals cards run smaller than the full-width default so a peek of the
+     next card shows and the row doesn't feel oversized on small screens. */
+  .product-grid[data-grid="new-arrivals"] > * { flex: 0 0 72%; }
+  .product-grid[data-grid="new-arrivals"] .product-media { aspect-ratio: 1/1; }
+  .product-grid[data-grid="new-arrivals"] .product-info { padding: 12px 14px 14px; gap: 4px; }
+  .product-grid[data-grid="new-arrivals"] .product-info h3 { font-size: 0.86rem; min-height: 2.1em; }
+  .product-grid[data-grid="new-arrivals"] .product-cat { font-size: 0.6rem; }
+  .product-grid[data-grid="new-arrivals"] .product-stars { font-size: 0.68rem; }
+  .product-grid[data-grid="new-arrivals"] .product-price { font-size: 0.92rem; }
+  .product-grid[data-grid="new-arrivals"] .product-bulk { font-size: 0.62rem; }
+  .product-grid[data-grid="new-arrivals"] .product-actions { margin-top: 8px; }
+  .product-grid[data-grid="new-arrivals"] .add-cart-btn { padding: 8px 6px; font-size: 0.68rem; }
   .steps-grid > *, .value-grid > *,
   .contact-info-grid > *, .review-grid > * {
     flex: 0 0 100%;
