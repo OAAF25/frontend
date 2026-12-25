@@ -51,7 +51,7 @@ async function loadImageDataUrl(url) {
  */
 export async function downloadInvoicePdf(order) {
   const [logoDataUrl, qrDataUrl] = await Promise.all([
-    loadImageDataUrl('/images/logo/logo2-removebg.png').catch(() => null),
+    loadImageDataUrl('/images/logo/logoo.png').catch(() => null),
     QRCode.toDataURL(
       `ONE ABOVE ALL\nOrder: ${order.order_code}\nTotal: Rs.${order.total_amount}\nStatus: ${order.status}`,
       { margin: 0, width: 240, color: { dark: '#39141f', light: '#ffffff00' } }

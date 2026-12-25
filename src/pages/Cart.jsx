@@ -119,7 +119,7 @@ export default function Cart() {
         currency: 'INR',
         name: 'ONE ABOVE ALL',
         description: 'Handmade pouches',
-        image: '/images/logo/logo2-removebg.png',
+        image: '/images/logo/logoo.png',
         prefill: { name: address.name, contact: address.phone },
         theme: { color: '#B4616F' },
         // One combined list (no separate "Recommended" section, no duplicate

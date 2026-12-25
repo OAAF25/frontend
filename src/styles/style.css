@@ -577,8 +577,8 @@ section { position: relative; }
   margin-left: 14px;
   font-family: var(--font-serif);
 }
-.brand img { height: 58px; width: 58px; object-fit: contain; transition: height .3s, width .3s; }
-.site-header.scrolled .brand img { height: 46px; width: 46px; }
+.brand img { height: 38px; width: auto; object-fit: contain; transition: height .3s; }
+.site-header.scrolled .brand img { height: 30px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-text strong { font-size: 1.12rem; color: var(--plum-deep); letter-spacing: 0.03em; white-space: nowrap; }
 .brand-text span { font-size: 0.62rem; letter-spacing: 0.22em; color: var(--rose-dark); text-transform: uppercase; white-space: nowrap; }
@@ -2333,7 +2333,7 @@ section { position: relative; }
   .insta-strip { grid-template-columns: repeat(3, 1fr); }
   .section-head h2 { font-size: 1.6rem; }
   .footer-bottom { flex-direction: column; text-align: center; }
-  .brand img { height: 50px; width: 50px; }
+  .brand img { height: 32px; width: auto; }
 
   .section-head { margin-bottom: 28px; }
   .platform-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }

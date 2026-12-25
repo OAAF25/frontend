@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-col">
             <div className="footer-brand">
-              <img src="/images/logo/logo2-removebg.png" alt="ONE ABOVE ALL logo" />
+              <img src="/images/logo/logoo.png" alt="ONE ABOVE ALL logo" />
             </div>
             <p>A small, growing lifestyle brand crafting handmade mini pouches and everyday essentials — designed and packed with care, one stitch at a time.</p>
             <div className="footer-social">

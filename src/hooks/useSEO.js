@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://oneaboveall.in';
-const DEFAULT_IMAGE = `${SITE_URL}/images/logo/logo2-removebg.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/images/logo/logoo.png`;
 
 function setMeta(attr, key, content) {
   if (!content) return;

@@ -95,7 +95,7 @@ export default function AdminDashboard() {
         <div className="admin-shell">
           <aside className={`admin-sidebar${sidebarOpen ? ' mobile-open' : ''}`}>
             <div className="admin-sidebar-brand">
-              <img src="/images/logo/logo2-removebg.png" alt="ONE ABOVE ALL logo" />
+              <img src="/images/logo/logoo.png" alt="ONE ABOVE ALL logo" />
             </div>
             <span className="admin-sidebar-label">Dashboard</span>
             <nav>

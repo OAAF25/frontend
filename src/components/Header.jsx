@@ -21,7 +21,7 @@ export default function Header() {
       <header className="site-header">
         <div className="container nav-wrap">
           <Link to="/" className="brand">
-            <img src="/images/logo/logo2-removebg.png" alt="ONE ABOVE ALL logo" />
+            <img src="/images/logo/logoo.png" alt="ONE ABOVE ALL logo" />
           </Link>
           <nav className="nav-links">
             <NavLink to="/" end>Home</NavLink>
