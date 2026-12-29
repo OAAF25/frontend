@@ -9,10 +9,10 @@ import useSEO from '../hooks/useSEO';
 // Real brand logos (public-domain text-logo marks via Wikimedia Commons),
 // not stand-in icons — each platform's own look is what makes the badge recognisable.
 const PLATFORMS = [
-  ['platform-meesho', '/images/brands/meesho.png', 'Meesho', 'Find our pouches on Meesho'],
-  ['platform-flipkart', '/images/brands/flipkart.svg', 'Flipkart', 'Find our pouches on Flipkart'],
-  ['platform-amazon', '/images/brands/amazon.svg', 'Amazon', 'Find our pouches on Amazon'],
-  ['platform-instagram-logo', '/images/brands/instagram.svg', 'Instagram', 'Follow for new designs & restocks'],
+  ['platform-meesho', '/images/brands/meesho.png', 'Meesho', 'Find our pouches on Meesho', null],
+  ['platform-flipkart', '/images/brands/flipkart.svg', 'Flipkart', 'Find our pouches on Flipkart', null],
+  ['platform-amazon', '/images/brands/amazon.svg', 'Amazon', 'Find our pouches on Amazon', null],
+  ['platform-instagram-logo', '/images/brands/instagram.svg', '@oneaboveall.store', 'Follow for new designs & restocks', 'https://www.instagram.com/oneaboveall.store?hvrq=MWM2YzdiZHRteHh2eQ%3D%3D'],
 ];
 
 const PRODUCT_OPTIONS = [
@@ -78,8 +78,16 @@ export default function Reviews() {
             <p>We're growing across platforms — follow or shop with us wherever you prefer.</p>
           </div>
           <div className="platform-grid">
-            {PLATFORMS.map(([cls, logo, title, text], i) => (
-              <a className={`platform-card ${cls} reveal`} style={{ '--i': i }} href="#" title={`${title} store link coming soon`} key={title}>
+            {PLATFORMS.map(([cls, logo, title, text, href], i) => (
+              <a
+                className={`platform-card ${cls} reveal`}
+                style={{ '--i': i }}
+                href={href || '#'}
+                target={href ? '_blank' : undefined}
+                rel={href ? 'noopener noreferrer' : undefined}
+                title={href ? title : `${title} store link coming soon`}
+                key={title}
+              >
                 <div className="ico brand-logo"><img src={logo} alt={`${title} logo`} /></div>
                 <h3>{title}</h3>
                 <p>{text}</p>
