@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, FlaskConical, ShieldCheck } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import useSEO from '../hooks/useSEO';
@@ -76,14 +76,6 @@ export default function Login() {
                   {resending ? 'Sending…' : 'Resend verification code'}
                 </button>
               )}
-            </div>
-
-            <div className="auth-demo-box" style={{ marginTop: 20, textAlign: 'left' }}>
-              <span className="auth-demo-label"><FlaskConical className="ico-svg" /> Demo admin login</span>
-              <div className="row" style={{ marginBottom: 0 }}>
-                <span><ShieldCheck className="ico-svg" />&nbsp; Admin</span>
-                <strong>admin@oneaboveall.com / ChangeMe123!</strong>
-              </div>
             </div>
 
             <p className="auth-switch">New here? <Link to="/signup">Create an account</Link></p>
