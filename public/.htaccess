@@ -1,0 +1,13 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Serve real files/directories (assets, images, etc.) as-is.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Everything else (any client-side route) falls through to the SPA shell,
+  # so React Router can handle it instead of Apache 404ing a direct hit/refresh.
+  RewriteRule ^ index.html [L]
+</IfModule>
