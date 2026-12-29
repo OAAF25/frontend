@@ -190,7 +190,7 @@ export default function Home() {
 
           <div className="journey-customize reveal-scale">
             <div className="journey-customize-media journey-media-grid">
-              <img src="/images/products/WhatsApp Image 2026-10-08 at 11.01.27 PM.jpeg" alt="Floral keychain pouches in five colours" className="span-2" />
+              <img src="/images/products/imagess.png" alt="Collection of OAA pouches in everyday use" className="span-2" />
               <img src="/images/products/WhatsApp Image 2026-10-08 at 11.01.31 PM.jpeg" alt="Champagne gold leather pouches" />
               <img src="/images/products/WhatsApp Image 2026-10-08 at 11.01.30 PM (1).jpeg" alt="Dusk rose leather pouch texture" />
             </div>
