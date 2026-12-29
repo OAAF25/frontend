@@ -18,15 +18,6 @@ export default function Footer() {
             </div>
           </div>
           <div className="footer-col">
-            <h4>Shop</h4>
-            <ul>
-              <li><Link to="/shop">All Pouches</Link></li>
-              <li><Link to="/shop">Keychain Pouches</Link></li>
-              <li><Link to="/shop">Leather Pouches</Link></li>
-              <li><Link to="/customize">Custom &amp; Bulk Orders</Link></li>
-            </ul>
-          </div>
-          <div className="footer-col">
             <h4>Company</h4>
             <ul>
               <li><Link to="/about">Our Story</Link></li>
