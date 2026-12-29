@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Gift, Mail } from 'lucide-react';
+import { Gift, Mail, Eye, EyeOff } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -26,6 +26,7 @@ export default function Signup() {
   const [otp, setOtp] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(form.email);
   const phoneValid = /^[6-9][0-9]{9}$/.test(form.phone);
@@ -143,7 +144,12 @@ export default function Signup() {
                     </div>
                     <div className="form-field">
                       <label>Password</label>
-                      <input type="password" placeholder="At least 8 characters" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                      <div className="password-field">
+                        <input type={showPassword ? 'text' : 'password'} placeholder="At least 8 characters" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                        <button type="button" className="toggle-visibility" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                          {showPassword ? <EyeOff className="ico-svg" /> : <Eye className="ico-svg" />}
+                        </button>
+                      </div>
                     </div>
                     <div className="form-field" style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: termsError ? 4 : 20 }}>
                       <input

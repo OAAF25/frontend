@@ -1657,6 +1657,21 @@ section { position: relative; }
   background: var(--white);
 }
 .form-field textarea { resize: vertical; min-height: 110px; }
+.password-field { position: relative; }
+.password-field input { width: 100%; padding-right: 44px; }
+.password-field .toggle-visibility {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px;
+  display: flex;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.password-field .toggle-visibility:hover { color: var(--ink); }
 .form-field .hint { font-size: 0.74rem; color: var(--ink-faint); }
 .form-msg {
   display: none;
