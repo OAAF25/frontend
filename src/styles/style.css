@@ -949,11 +949,14 @@ section { position: relative; }
   cursor: grab;
 }
 .chip-row::-webkit-scrollbar { display: none; }
-/* Centered only once the row is guaranteed to fit without scrolling —
-   centering a still-overflowing flex row clips the start of its content
-   on scroll in most browsers, so this stays left-aligned below that width. */
+/* Centered only once the row actually fits without scrolling. Plain
+   `center` still clips the start of an overflowing flex row (the browser
+   centers the content and lets the overflow spill off both edges equally,
+   so the leading card starts already scrolled past) — `safe center` falls
+   back to start-alignment instead whenever the row overflows, so nothing
+   is ever clipped at the default scroll position. */
 @media (min-width: 1020px) {
-  .chip-row { justify-content: center; }
+  .chip-row { justify-content: center; justify-content: safe center; }
 }
 .chip-row.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .chip-row.dragging a { pointer-events: none; }
