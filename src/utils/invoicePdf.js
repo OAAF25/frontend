@@ -69,10 +69,14 @@ export async function downloadInvoicePdf(order) {
   doc.setFillColor(...GOLD);
   doc.rect(0, 100, pageW, 3, 'F');
 
+  // logoo.png is a wide 1593x645 wordmark, not a square — forcing it into a
+  // 52x52 box crushed/distorted it, so draw it at its real aspect ratio instead.
+  const LOGO_H = 44;
+  const LOGO_W = LOGO_H * (1593 / 645);
   if (logoDataUrl) {
-    try { doc.addImage(logoDataUrl, 'PNG', marginX, 24, 52, 52); } catch { /* corrupt/unsupported image — fall through to text-only header */ }
+    try { doc.addImage(logoDataUrl, 'PNG', marginX, 28, LOGO_W, LOGO_H); } catch { /* corrupt/unsupported image — fall through to text-only header */ }
   }
-  const titleX = logoDataUrl ? marginX + 64 : marginX;
+  const titleX = logoDataUrl ? marginX + LOGO_W + 14 : marginX;
   doc.setFont('times', 'bold');
   doc.setFontSize(20);
   doc.setTextColor(...GOLD);
