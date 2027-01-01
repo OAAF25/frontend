@@ -13,9 +13,6 @@ import useSEO from '../../hooks/useSEO';
 
 const STATUS_FLOW = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
 const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
-// Kill switch — mirrors OrdersPanel.jsx. Flip both (plus the backend .env)
-// together when it's time to turn real Delhivery shipping back on.
-const DELHIVERY_ENABLED = false;
 
 export default function OrderDetail() {
   useSEO({ title: 'Admin — Order Details', noindex: true });
@@ -329,10 +326,9 @@ export default function OrderDetail() {
               </>
             )}
 
-            {DELHIVERY_ENABLED && (
-              <>
-                <h4 className="sky"><Truck className="ico-svg" /> Delivery Tracking</h4>
-                {order.delhivery_awb ? (
+            <>
+              <h4 className="sky"><Truck className="ico-svg" /> Delivery Tracking</h4>
+              {order.delhivery_awb ? (
                   <div className="delivery-track-box">
                     <div className="delivery-awb-row">
                       AWB: <strong>{order.delhivery_awb}</strong>
@@ -370,8 +366,7 @@ export default function OrderDetail() {
                     {shipping ? 'Creating shipment…' : 'Ship with Delhivery'}
                   </button>
                 )}
-              </>
-            )}
+            </>
 
             <h4 className="peach"><ListChecks className="ico-svg" /> Update Status</h4>
             <div className="status-update-box">
