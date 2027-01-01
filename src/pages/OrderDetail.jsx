@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, Route, CalendarCheck, Key, MapPin, CreditCard, ShoppingBag, RotateCcw, Download, X } from 'lucide-react';
+import { ArrowLeft, Clock, Route, CalendarCheck, Key, MapPin, CreditCard, ShoppingBag, RotateCcw, Download, X, Truck, CheckCircle2 } from 'lucide-react';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
 import OrderStepper from '../components/OrderStepper';
@@ -24,7 +24,18 @@ export default function OrderDetail() {
   const [cancelling, setCancelling] = useState(false);
   const [returnRequests, setReturnRequests] = useState([]);
   const [returnItem, setReturnItem] = useState(null); // the order_item currently being requested on
+  const [tracking, setTracking] = useState(null);
   const { showToast } = useToast();
+
+  async function loadTracking() {
+    setTracking({ loading: true });
+    try {
+      const { data } = await api.get(`/orders/${code}/delhivery-tracking`);
+      setTracking({ data: data.tracking });
+    } catch (err) {
+      setTracking({ error: err.response?.data?.error || 'Could not load tracking.' });
+    }
+  }
 
   function load() {
     api.get(`/orders/${code}`)
@@ -110,6 +121,44 @@ export default function OrderDetail() {
                 <div className="otp-box" style={{ marginTop: 16 }}>
                   <Key className="ico-svg" /> <span>Share this OTP with the delivery person:</span> <strong>{order.delivery_otp}</strong>
                 </div>
+              )}
+
+              {order.delhivery_awb && (
+                <>
+                  <h4 className="sky"><Truck className="ico-svg" /> Delivery Tracking</h4>
+                  <div className="delivery-track-box">
+                    <div className="delivery-awb-row">
+                      AWB: <strong>{order.delhivery_awb}</strong>
+                      {order.delhivery_status && <> · {order.delhivery_status}</>}
+                    </div>
+                    <button className="admin-mini-btn" onClick={loadTracking}>
+                      {tracking ? 'Refresh Tracking' : 'Load Live Tracking'}
+                    </button>
+                    {tracking && (
+                      <div className="delivery-timeline">
+                        {tracking.loading && <span>Loading…</span>}
+                        {tracking.error && <span style={{ color: 'var(--rose-dark)' }}>{tracking.error}</span>}
+                        {tracking.data && (
+                          <>
+                            <div className="delivery-timeline-status">
+                              <CheckCircle2 className="ico-svg" /> {tracking.data.delivery_status || '—'}
+                            </div>
+                            {(tracking.data.transit_history || []).slice().reverse().map((h, i) => (
+                              <div className="delivery-event" key={i}>
+                                <span className="node"></span>
+                                <div>
+                                  <div className="ev-status">{h.status}</div>
+                                  <div className="ev-time">{h.transit_at_string}</div>
+                                </div>
+                              </div>
+                            ))}
+                            {!(tracking.data.transit_history || []).length && <span>No tracking events yet.</span>}
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
 
               <h4 className="lav"><MapPin className="ico-svg" /> Delivery Address</h4>
